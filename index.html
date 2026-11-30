@@ -945,6 +945,38 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .foto-collage { position: absolute; cursor: grab; user-select: none; touch-action: none; object-fit: cover;
         box-shadow: 0 1px 5px rgba(0,0,0,.25); }
 
+    /* ===== Armador de almanaque (p-calendario) =====
+       La proporción del lienzo la pone el script (aspectRatio) según medida y
+       diseño. Los meses son un canvas encima de todo que no toma los toques. */
+    .cal-opciones { display: grid; gap: 8px; margin: 4px 0 10px; }
+    .cal-fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cal-fila > span { font-size: 13px; font-weight: bold; color: #475569; min-width: 52px; text-align: left; }
+    .cal-chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .cal-chip { display: inline-flex; align-items: center; gap: 6px; border: 2px solid #cbd5e1; background: #fff;
+        border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 13px; font-weight: bold; color: #334155; cursor: pointer; }
+    .cal-chip small { font-weight: normal; color: #64748b; }
+    .cal-chip.activo { border-color: #1a1a00; background: #FFE81A; color: #1a1a00; }
+    .cal-chip.activo small { color: #1a1a00; }
+    .cal-chip svg { width: 30px; height: 22px; display: block; }
+    .cal-chip .cal-muestra { width: 16px; height: 16px; border-radius: 50%; border: 3px solid; box-sizing: border-box; }
+    .lienzo-cal { position: relative; width: 100%; aspect-ratio: 3150 / 2280; margin: 8px 0 12px; border: 1px solid #94a3b8;
+        background: #fff; overflow: hidden; touch-action: none; isolation: isolate; box-shadow: 0 6px 18px rgba(15,23,42,.18); }
+    #cal-meses { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2147482000; }
+    .foto-cal { position: absolute; box-sizing: border-box; cursor: grab; user-select: none; touch-action: none;
+        object-fit: cover; -webkit-user-drag: none; }
+    .foto-cal.sticker-cal { object-fit: contain; }
+    .texto-cal { position: absolute; cursor: grab; user-select: none; touch-action: none; font-weight: bold;
+        line-height: 1.1; text-align: center; white-space: pre; padding: 0 .08em; }
+    .texto-cal.con-contorno { text-shadow: -.05em -.05em 0 #fff, .05em -.05em 0 #fff, -.05em .05em 0 #fff, .05em .05em 0 #fff,
+        0 -.06em 0 #fff, 0 .06em 0 #fff, -.06em 0 0 #fff, .06em 0 0 #fff; }
+    .foto-cal.seleccionada, .texto-cal.seleccionada { outline: 3px solid var(--color-boton); outline-offset: 1px; }
+    .cal-textos { display: grid; gap: 8px; margin: 6px 0 10px; text-align: left; }
+    .cal-textos .slider-fila { margin: 0; flex-wrap: wrap; }
+    .cal-textos textarea { width: 100%; box-sizing: border-box; }
+    .cal-nota { font-size: 12px; color: #64748b; margin: 8px 0 0; }
+    #modal-cal-ver .caja-modal { max-width: min(96vw, 1100px); padding: 10px; }
+    #modal-cal-ver img { display: block; width: 100%; max-height: 78vh; object-fit: contain; margin: 0 auto 8px; }
+
     .item-carrito { display: flex; justify-content: space-between; align-items: flex-start; text-align: left;
         padding: 12px; border: 1px solid var(--gris-borde); border-radius: 10px; margin-bottom: 10px; background: var(--gris-suave); }
     .item-carrito .desc { font-weight: bold; color: var(--color-principal); font-size: 15px; }
@@ -2303,6 +2335,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>¿Qué querés pedir?</h2>
     <button class="btn-menu" onclick="mostrar(&#39;p-categorias&#39;)">📸 Revelar fotos</button>
     <button class="btn-menu" onclick="abrirTaza()">☕ Taza personalizada</button>
+    <button class="btn-menu" onclick="abrirCalendario()">📅 Almanaque con tus fotos</button>
     <button class="btn-menu" onclick="abrirSouvenirs()">🎁 Souvenirs</button>
 </div>
 
@@ -2419,6 +2452,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="tn-tabs">
             <button type="button" data-tab="revelado" onclick="irATaller('revelado')">📸 Revelar fotos</button>
             <button type="button" data-tab="taza" onclick="irATaller('taza')">☕ Taza personalizada</button>
+            <button type="button" data-tab="calendario" onclick="irATaller('calendario')">📅 Almanaque</button>
             <button type="button" data-tab="souvenirs" onclick="irATaller('souvenirs')">🎁 Souvenirs</button>
         </div>
         <button type="button" class="chip-carrito tn-carrito" onclick="mostrar('p-carrito')">🛒 Carrito (<span id="badge-taller">0</span>)</button>
@@ -2538,6 +2572,89 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <button class="btn-agregar" onclick="agregarTazaAlCarrito()">➕ Agregar al carrito</button>
     </div>
     <p id="taza-nota" style="font-size:12px;margin-top:10px;">La vista es una referencia. El local ajusta el diseño final y te envía una muestra antes de imprimir.</p>
+</div>
+
+<!-- ARMADOR DE ALMANAQUE
+     Almanaque de una hoja como los que arma el local: tus fotos, el año grande
+     y los 12 meses. Todo lo arma el bloque «ARMADOR DE ALMANAQUE» del script. -->
+<div id="p-calendario" class="pantalla taller oculto">
+    <div class="barra-sup">
+        <button class="btn-volver" onclick="mostrar(&#39;p-menu&#39;)">⬅ Volver</button>
+        <button class="chip-carrito" onclick="mostrar(&#39;p-carrito&#39;)">🛒 Carrito (<span id="badge-cal">0</span>)</button>
+    </div>
+    <h2>Armá tu almanaque</h2>
+    <p class="instruccion">1. Elegí cómo lo querés:</p>
+    <div class="cal-opciones">
+        <div class="cal-fila"><span>Diseño</span><div id="cal-disenos" class="cal-chips"></div></div>
+        <div class="cal-fila"><span>Medida</span><div id="cal-medidas" class="cal-chips"></div></div>
+        <div class="cal-fila"><span>Año</span><div id="cal-anios" class="cal-chips"></div></div>
+        <div class="cal-fila"><span>Colores</span><div id="cal-estilos" class="cal-chips"></div></div>
+    </div>
+    <div id="cal-disenador">
+        <p class="instruccion">2. Poné tus fotos (arrastralas para ubicarlas; con ↻ las girás y con ⤡ las agrandás):</p>
+        <div id="lienzo-cal" class="lienzo-cal"><canvas id="cal-meses" aria-label="Los doce meses del almanaque"></canvas></div>
+        <button type="button" class="btn-tool" onclick="verCalGrande()">🔍 Ver grande</button>
+    </div>
+    <div class="herramientas">
+        <label class="btn-tool">📷 Agregar fotos<input type="file" accept="image/*" multiple="" style="display:none" onchange="subirFotosCal(event)"></label>
+        <label class="btn-tool">🖼 Foto de fondo<input type="file" accept="image/*" style="display:none" onchange="subirFondoCal(event)"></label>
+        <label class="btn-tool">🎨 Color de fondo<input type="color" id="cal-color-fondo" style="display:none" value="#ffffff" oninput="colorFondoCal(this.value)"></label>
+        <button type="button" class="btn-tool" onclick="abrirStickers('calendario')">⭐ Stickers y Emojis</button>
+        <button type="button" class="btn-tool" onclick="reacomodarCal()">🔲 Acomodar fotos</button>
+        <button type="button" class="btn-tool" onclick="recortarSelCal()">✂ Recortar</button>
+        <button type="button" class="btn-tool" onclick="frenteCal()">⬆ Al frente</button>
+        <button type="button" class="btn-tool" onclick="fondoSelCal()">⬇ Al fondo</button>
+        <button type="button" class="btn-tool peligro" onclick="borrarSelCal()">🗑 Borrar</button>
+    </div>
+    <div class="slider-fila solo-tactil">
+        <span style="font-size:13px;color:#475569;font-weight:bold;min-width:52px;">Tamaño</span>
+        <input type="range" id="slider-cal" min="5" max="250" value="40" oninput="tamSelCal(this.value)">
+    </div>
+    <div class="slider-fila solo-tactil">
+        <span style="font-size:13px;color:#475569;font-weight:bold;min-width:52px;">Rotar</span>
+        <input type="range" id="slider-rot-cal" min="-180" max="180" value="0" oninput="rotSelCal(this.value)">
+        <button class="btn-tool" style="padding:4px 8px;" onclick="rotar90Cal()">↻ 90°</button>
+    </div>
+    <div class="slider-fila">
+        <span style="font-size:13px;color:#475569;font-weight:bold;min-width:52px;">Borde</span>
+        <input type="range" id="slider-borde-cal" min="0" max="14" value="0" oninput="bordeSelCal(this.value)">
+        <label class="btn-tool" style="padding:4px 8px;" title="Color del borde">🎨<input type="color" id="color-borde-cal" value="#ffffff" style="display:none" oninput="bordeColorSelCal(this.value)"></label>
+    </div>
+
+    <p class="instruccion">3. Textos:</p>
+    <div class="cal-textos">
+        <div class="slider-fila">
+            <label style="display:flex;align-items:center;gap:6px;font-size:14px;"><input type="checkbox" id="cal-ver-anio" checked onchange="actualizarTextosCal()"> El año grande</label>
+            <select id="cal-fuente-anio" class="btn-tool" style="max-width:140px;" onchange="actualizarTextosCal()" title="Letra del año"></select>
+            <label class="btn-tool" style="margin:0;">🎨 Color<input type="color" id="cal-color-anio" value="#c8102e" style="display:none" oninput="actualizarTextosCal()"></label>
+        </div>
+        <textarea id="cal-texto" rows="2" maxlength="80" placeholder="Ej: Familia Pérez · o un nombre, una frase" oninput="actualizarTextosCal()"></textarea>
+        <div class="slider-fila">
+            <select id="cal-fuente-texto" class="btn-tool" style="max-width:140px;" onchange="actualizarTextosCal()" title="Letra del texto"></select>
+            <label class="btn-tool" style="margin:0;">🎨 Color del texto<input type="color" id="cal-color-texto" value="#1e293b" style="display:none" oninput="actualizarTextosCal()"></label>
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;"><input type="checkbox" id="cal-contorno" checked onchange="actualizarTextosCal()"> Borde blanco en las letras</label>
+        </div>
+        <span style="font-size:12px;color:#64748b;">Los textos también se tocan en el diseño para moverlos o agrandarlos.</span>
+    </div>
+
+    <div class="fila-cantidad">
+        <label>4. Cantidad de almanaques:</label>
+        <input id="in-cant-cal" type="number" min="1" value="1" onchange="recalcularCal()">
+    </div>
+
+    <div class="caja-precio">
+        <div class="monto">Subtotal de este ítem: <strong id="precio-cal">$ 0</strong></div>
+        <button class="btn-agregar" onclick="agregarCalAlCarrito()">➕ Agregar al carrito</button>
+    </div>
+    <p class="cal-nota">Vienen marcados los domingos y los feriados nacionales. La vista es una referencia: el local revisa el diseño y te manda una muestra antes de imprimir.</p>
+</div>
+
+<!-- Vista grande del almanaque (la misma imagen que le llega al local, más chica) -->
+<div id="modal-cal-ver" class="modal-flotante oculto" onclick="if (event.target === this) this.classList.add('oculto')">
+    <div class="caja-modal">
+        <img id="cal-ver-img" alt="Tu almanaque">
+        <button class="btn-tool" onclick="document.getElementById('modal-cal-ver').classList.add('oculto')">✖ Cerrar</button>
+    </div>
 </div>
 
 <!-- EVENTOS: GALERÍA
@@ -3838,6 +3955,7 @@ const NOMBRE_PANTALLA = {
     "p-souvenirs":   "Souvenirs",
     "p-souv-modelo": "Elegir souvenir",
     "p-taza":        "Armar taza",
+    "p-calendario":  "Armar almanaque",
     "p-catalogo-menu": "Catálogo completo",
     "p-catalogo":    "Catálogo de cuadros",
     "p-albumes":     "Álbumes",
@@ -4909,6 +5027,7 @@ function refrescarCatalogoAbierto() {
        la pantalla estaba mostrando el cartel de "buscando". */
     if (abierta("p-stickers")) renderSeccionStickers();
     if (abierta("p-revelar")) renderRevelar();
+    if (abierta("p-calendario")) refrescarCalAbierto();
 }
 function reintentarCatalogo() {
     estadoCatalogo = "cargando";
@@ -5078,13 +5197,14 @@ function mostrar(id) {
    ========================================================= */
 const escritorio = window.matchMedia("(min-width: 1024px)");
 /* Pantallas que llevan la barra de pestañas del taller. */
-const TALLER_NAV = { "p-simulador": "revelado", "p-taza": "taza", "p-souv-modelo": "souvenirs" };
+const TALLER_NAV = { "p-simulador": "revelado", "p-taza": "taza", "p-calendario": "calendario", "p-souv-modelo": "souvenirs" };
 /* Qué va a la columna derecha de cada pantalla de dos columnas. */
 const TALLER_VISTA = {
     /* Del collage y la taza pasa a la derecha solo el lienzo: sus herramientas
        quedan a la izquierda, así la columna de la vista entra en la pantalla. */
     "p-simulador":   ["#sim-vista", "#lienzo-collage", "#p-simulador > .caja-precio"],
     "p-taza":        ["#taza-disenador", "#p-taza > .caja-precio"],
+    "p-calendario":  ["#cal-disenador", "#p-calendario > .caja-precio"],
     "p-souv-modelo": ["#souv-vista", "#p-souv-modelo > .caja-precio"],
     "p-ficha":       ["#ficha-foto-caja", "#ficha-thumbs", "#p-ficha > .caja-precio"]
 };
@@ -5115,6 +5235,7 @@ function hayTrabajoSinGuardar() {
     const id = visible && visible.id;
     if (id === "p-simulador") return adjuntosSim.length > 0;
     if (id === "p-taza") return document.querySelectorAll("#lienzo-taza img").length > 0;
+    if (id === "p-calendario") return document.querySelectorAll("#lienzo-cal .foto-cal").length > 0;
     if (id === "p-souv-modelo") return adjuntosSouv.length > 0;
     return false;
 }
@@ -5129,6 +5250,7 @@ function irATaller(tab, sub) {
     if (mismo || !confirmarCambio()) return;
     if (tab === "revelado") { flujo = "pedido"; abrirRevelado(sub); }
     if (tab === "taza") abrirTaza();
+    if (tab === "calendario") abrirCalendario();
     if (tab === "souvenirs") { if (!abrirSouvenirDirecto(sub)) abrirSouvenirs(); }
 }
 function ubicarTallerNav(id) {
@@ -5206,6 +5328,7 @@ function acomodarEscritorio() {
 const VISUAL_TALLER = {
     "p-simulador":   "#escena",
     "p-taza":        "#lienzo-taza",
+    "p-calendario":  "#lienzo-cal",
     "p-souv-modelo": "#souv-vista > *",
     "p-ficha":       "#ficha-foto-caja"
 };
@@ -5535,6 +5658,7 @@ const TITULO_SECCION = {
     "p-simulador":     "Revelado de fotos en Trelewflash",
     "p-souvenirs":     "Souvenirs de Trelewflash",
     "p-taza":          "Tazas personalizadas de Trelewflash",
+    "p-calendario":    "Almanaques con tus fotos en Trelewflash",
     "p-eventos":       "Fotos de eventos de Trelewflash",
     "p-promos":        "La promo de 30 fotos de Trelewflash",
     "p-donde":         "Dónde estamos y a dónde enviamos",
@@ -5556,6 +5680,7 @@ const BOTON_COMPARTIR = {
     "p-simulador":     "📲 Compartir estos tamaños",
     "p-souvenirs":     "📲 Compartir los souvenirs",
     "p-taza":          "📲 Compartir las tazas",
+    "p-calendario":    "📲 Compartir los almanaques",
     "p-eventos":       "📲 Compartir esta sección",
     "p-evento-ver":    "📲 Compartir este evento",
     "p-promos":        "📲 Compartir la promo",
@@ -6164,6 +6289,7 @@ const SECCION_URL = {
     "p-simulador":     "revelado",
     "p-souvenirs":     "souvenirs",
     "p-taza":          "taza",
+    "p-calendario":    "almanaque",
     "p-eventos":       "eventos",
     "p-carrito":       "carrito",
     "p-promos":        "promos",
@@ -6239,6 +6365,7 @@ function abrirPantallaDeUrl(pantalla, params) {
         case "p-albumes":   abrirAlbumes(); return;
         case "p-souvenirs": abrirSouvenirs(); return;
         case "p-taza":      abrirTaza(); return;
+        case "p-calendario": abrirCalendario(); return;
         case "p-donde":     abrirDonde(); return;
         /* La promo de 30 fotos se sacó el 25/10/2026: un link viejo a
            ?ver=promos cae en la portada. La pantalla p-promos y PROMOS siguen
@@ -7871,7 +7998,7 @@ function manijaCaja(m, tipo, cfg) {
             document.getElementById(cfg.sliderRot).value = el.dataset.rot;
         } else {
             const k = Math.hypot(e.clientX - cx, e.clientY - cy) / d0;
-            if (el.classList.contains("texto-taza")) el.style.fontSize = limitar(fs0 * k, 10, 220) + "px";
+            if (el.classList.contains("texto-taza") || el.classList.contains("texto-cal")) el.style.fontSize = limitar(fs0 * k, 8, 260) + "px";
             else {
                 const w = limitar(w0 * k, 30, lienzo().clientWidth * 2.5);
                 el.style.width = w + "px";
@@ -7885,18 +8012,18 @@ function manijaCaja(m, tipo, cfg) {
     const soltar = () => { activo = false; };
     m.addEventListener("pointerup", soltar); m.addEventListener("pointercancel", soltar);
 }
-(function seguirCajasSel() {
-    [CAJA_TAZA, CAJA_COL].forEach(cfg => {
-        const lienzo = document.getElementById(cfg.lienzo);
-        if (!lienzo) return;
-        new MutationObserver(recs => {
-            const c = document.getElementById(cfg.id);
-            if (c && recs.every(r => r.target === c || c.contains(r.target))) return;   // sus propios cambios
-            cajaSel(cfg);
-        }).observe(lienzo, { childList: true, subtree: true, attributes: true, characterData: true });
-        lienzo.addEventListener("load", () => cajaSel(cfg), true);
-    });
-})();
+/* El almanaque llama a seguirCajaSel(CAJA_CAL) desde su bloque, más abajo. */
+function seguirCajaSel(cfg) {
+    const lienzo = document.getElementById(cfg.lienzo);
+    if (!lienzo) return;
+    new MutationObserver(recs => {
+        const c = document.getElementById(cfg.id);
+        if (c && recs.every(r => r.target === c || c.contains(r.target))) return;   // sus propios cambios
+        cajaSel(cfg);
+    }).observe(lienzo, { childList: true, subtree: true, attributes: true, characterData: true });
+    lienzo.addEventListener("load", () => cajaSel(cfg), true);
+}
+[CAJA_TAZA, CAJA_COL].forEach(seguirCajaSel);
 function redimensionarSel(val) {
     if (!fotoTazaSel) return;
     if (fotoTazaSel.classList.contains("texto-taza")) fotoTazaSel.style.fontSize = val + "px";
@@ -8004,6 +8131,662 @@ function agregarTazaAlCarrito() {
     actualizarBadges();
     avisoAgregado();
 }
+
+/* =========================================================
+   5 bis) ARMADOR DE ALMANAQUE
+   Almanaque de una hoja como los que arma el local (PEDIDOS\12-ALMANAQUES del
+   servidor): fotos del cliente, el año grande y los 12 meses con los domingos
+   y los feriados nacionales sombreados. Tres diseños: meses alrededor
+   (apaisado, como el 10x15 y el 15x21 del local), meses abajo (apaisado) y
+   vertical con los meses abajo (como el 20x30).
+   Los meses NO son elementos del lienzo: los dibuja dibujarMesesCal() en un
+   canvas que va encima de todo y no toma los toques (#cal-meses). Es la misma
+   función que arma el diseño a tamaño de imprenta, así lo que se ve es lo que
+   le llega al local. Fotos, stickers y textos van debajo, como en la taza, y
+   se mueven con el mismo marco con manijas (CAJA_CAL).
+   Las posiciones están en píxeles del lienzo. Cuando el lienzo cambia de
+   tamaño (otra medida u otro diseño, la compu que lo achica para que entre)
+   todo se reescala solo (seguirTamanoCal, con un ResizeObserver).
+   Precio: si en la hoja hay un producto cuyo id, nombre o categoría diga
+   «almanaque» o «calendario» (una variante por medida, «10x15 cm»…), mandan
+   sus precios. Si no, los de PRECIOS_CAL_BASE (los que pasó Marcelo el
+   30/11/2026). Una medida sin precio va «a cotizar».
+   ========================================================= */
+const MESES_CAL = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+    "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const DIAS_CAL = ["L", "M", "X", "J", "V", "S", "D"];
+/* Precios del local (30/11/2026). Si cambian y el almanaque no está en la hoja,
+   se cambian acá. */
+const PRECIOS_CAL_BASE = { "10x15": 3000, "13x18": 4500, "15x21": 6000, "20x30": 8000, "30x40": 18000 };
+/* Píxeles de las plantillas del local (381 dpi), lado largo primero. Una medida
+   que no está acá se calcula a 381 dpi. El 30x40 sale más chico (unos 290 dpi):
+   ver MAX_PX_CAL. */
+const PX_MEDIDA_CAL = { "10x15": [2280, 1500], "13x18": [2700, 1905], "15x21": [3150, 2280], "20x30": [4500, 3000],
+    "30x40": [6000, 4500] };
+/* Los canvas de más de ~16 millones de píxeles fallan en el iPhone. */
+const MAX_PX_CAL = 16000000;
+const MAX_FOTOS_CAL = 6;
+const DISENOS_CAL = [
+    { id: "alrededor", nombre: "Meses alrededor", vertical: false },
+    { id: "abajo",     nombre: "Meses abajo",     vertical: false },
+    { id: "vertical",  nombre: "Vertical",        vertical: true }
+];
+const ESTILOS_CAL = [
+    { id: "clasico", nombre: "Clásico",  fondo: "#ffffff", tarjeta: "#ffffff", borde: "#b91c1c", titulo: "#111827",
+      texto: "#111827", domingo: "#c8102e", sombra: "#dcdfe4", sutil: "#b4bac3", acento: "#c8102e" },
+    { id: "flash",   nombre: "Amarillo", fondo: "#FFE81A", tarjeta: "#ffffff", borde: "#1a1a00", titulo: "#1a1a00",
+      texto: "#1a1a00", domingo: "#c8102e", sombra: "#e2e4e8", sutil: "#b4bac3", acento: "#1a1a00" },
+    { id: "celeste", nombre: "Celeste",  fondo: "#cfe3fb", tarjeta: "#ffffff", borde: "#1d4ed8", titulo: "#1e3a8a",
+      texto: "#0f172a", domingo: "#dc2626", sombra: "#dbe3ef", sutil: "#b4bfd1", acento: "#1d4ed8" },
+    { id: "rosa",    nombre: "Rosa",     fondo: "#fbdbe9", tarjeta: "#ffffff", borde: "#db2777", titulo: "#831843",
+      texto: "#1f2937", domingo: "#be123c", sombra: "#f3dbe6", sutil: "#c9b5bf", acento: "#db2777" },
+    { id: "verde",   nombre: "Verde",    fondo: "#d9f2df", tarjeta: "#ffffff", borde: "#15803d", titulo: "#14532d",
+      texto: "#111827", domingo: "#c8102e", sombra: "#dbe9df", sutil: "#b3c4b8", acento: "#15803d" },
+    { id: "noche",   nombre: "Noche",    fondo: "#111827", tarjeta: "#1f2937", borde: "#facc15", titulo: "#facc15",
+      texto: "#f9fafb", domingo: "#f87171", sombra: "#374151", sutil: "#6b7280", acento: "#facc15" }
+];
+/* Feriados que pone un decreto y la ley no deja calcular (los «puentes»
+   turísticos, un traslado especial). "MM-DD" suma un feriado; "-MM-DD" saca
+   uno que se movió. Al 30/11/2026 el Gobierno no decretó los puentes de 2027. */
+const FERIADOS_DECRETO = {};
+
+const cal = { diseno: "alrededor", medida: "15x21", anio: 2027, estilo: ESTILOS_CAL[0], ops: [],
+    tocado: false, colorPropio: false, tam: null };
+let calSel = null;
+
+function lienzoCal() { return document.getElementById("lienzo-cal"); }
+function anioPorDefectoCal() { const h = new Date(); return h.getMonth() >= 8 ? h.getFullYear() + 1 : h.getFullYear(); }
+function disenoCal() { return DISENOS_CAL.find(d => d.id === cal.diseno) || DISENOS_CAL[0]; }
+
+/* --- Feriados nacionales (ley 27.399) --- */
+function pascuaCal(Y) {
+    const f = Math.floor, a = Y % 19, b = f(Y / 100), c = Y % 100, d = f(b / 4), e = b % 4, g0 = f((b + 8) / 25),
+        g = f((b - g0 + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = f(c / 4), k = c % 4,
+        l = (32 + 2 * e + 2 * i - h - k) % 7, m = f((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return new Date(Y, f(n / 31) - 1, (n % 31) + 1);
+}
+/* Devuelve un Set con mes*100+día (mes desde 0). */
+function feriadosCal(anio) {
+    const s = new Set(), clave = d => d.getMonth() * 100 + d.getDate();
+    [[1, 1], [3, 24], [4, 2], [5, 1], [5, 25], [6, 20], [7, 9], [12, 8], [12, 25]]
+        .forEach(([m, d]) => s.add((m - 1) * 100 + d));
+    const p = pascuaCal(anio);
+    [-48, -47, -2].forEach(n => { const d = new Date(p); d.setDate(d.getDate() + n); s.add(clave(d)); });   // carnaval y Viernes Santo
+    /* Trasladables: martes y miércoles pasan al lunes anterior; jueves y
+       viernes, al lunes siguiente. */
+    [[6, 17], [8, 17], [10, 12], [11, 20]].forEach(([m, d]) => {
+        const f = new Date(anio, m - 1, d);
+        f.setDate(f.getDate() + ({ 2: -1, 3: -2, 4: 4, 5: 3 }[f.getDay()] || 0));
+        s.add(clave(f));
+    });
+    (FERIADOS_DECRETO[anio] || []).forEach(t => {
+        const [m, d] = String(t).replace(/^-/, "").split("-").map(Number);
+        if (String(t)[0] === "-") s.delete((m - 1) * 100 + d); else s.add((m - 1) * 100 + d);
+    });
+    return s;
+}
+
+/* --- Dónde va cada mes y dónde las fotos (en píxeles de una hoja W x H) --- */
+function layoutCal(diseno, W, H) {
+    const mg = W * 0.018, g = W * 0.011, meses = [];
+    if (diseno === "alrededor") {
+        /* Grilla de 6 x 4: enero a marzo bajan por la izquierda, abril a
+           septiembre van abajo y octubre a diciembre suben por la derecha. */
+        const cw = (W - 2 * mg - 5 * g) / 6, ch = (H - 2 * mg - 3 * g) / 4;
+        [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [5, 2], [5, 1], [5, 0]]
+            .forEach(([c, r], i) => meses.push({ mes: i, x: mg + c * (cw + g), y: mg + r * (ch + g), w: cw, h: ch }));
+        return { meses, zona: { x: mg + cw + g, y: mg, w: 4 * cw + 3 * g, h: 3 * ch + 2 * g } };
+    }
+    const cols = diseno === "vertical" ? 4 : 6, filas = 12 / cols;
+    const cw = (W - 2 * mg - (cols - 1) * g) / cols, ch = cw * 0.92;
+    const y0 = H - mg - filas * ch - (filas - 1) * g;
+    for (let i = 0; i < 12; i++) {
+        meses.push({ mes: i, x: mg + (i % cols) * (cw + g), y: y0 + Math.floor(i / cols) * (ch + g), w: cw, h: ch });
+    }
+    return { meses, zona: { x: mg, y: mg, w: W - 2 * mg, h: y0 - g - mg } };
+}
+function rrCal(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function dibujarMesCal(ctx, b, anio, est, fer) {
+    const { x, y, w, h } = b, fuente = "Arial, Helvetica, sans-serif";
+    ctx.save();
+    rrCal(ctx, x, y, w, h, Math.min(w, h) * 0.07);
+    ctx.fillStyle = est.tarjeta; ctx.fill();
+    ctx.lineWidth = Math.max(1, w * 0.014); ctx.strokeStyle = est.borde; ctx.stroke();
+    const px = w * 0.05, cw = (w - 2 * px) / 7;
+    const hT = h * 0.15, hS = h * 0.1, yT = y + h * 0.025, yS = yT + hT, yD = yS + hS;
+    const rh = (y + h - h * 0.035 - yD) / 6;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = est.titulo; ctx.font = "bold " + (hT * 0.72) + "px " + fuente;
+    ctx.fillText(MESES_CAL[b.mes], x + w / 2, yT + hT * 0.54);
+    ctx.font = "bold " + (hS * 0.78) + "px " + fuente;
+    DIAS_CAL.forEach((d, i) => { ctx.fillStyle = i === 6 ? est.domingo : est.texto; ctx.fillText(d, x + px + cw * (i + .5), yS + hS / 2); });
+    ctx.fillStyle = est.borde;
+    ctx.fillRect(x + px, yD - h * 0.004, w - 2 * px, Math.max(1, h * 0.008));
+    /* La columna del domingo, sombreada como en los almanaques del local. */
+    ctx.fillStyle = est.sombra;
+    ctx.fillRect(x + px + cw * 6.06, yD + rh * 0.08, cw * 0.88, rh * 6 - rh * 0.16);
+    const off = (new Date(anio, b.mes, 1).getDay() + 6) % 7;
+    const n = new Date(anio, b.mes + 1, 0).getDate(), prev = new Date(anio, b.mes, 0).getDate();
+    for (let k = 0; k < 42; k++) {
+        const col = k % 7, d = k - off + 1, cx = x + px + cw * (col + .5), cy = yD + rh * (Math.floor(k / 7) + .5);
+        if (d < 1 || d > n) {
+            ctx.fillStyle = est.sutil; ctx.font = (rh * 0.58) + "px " + fuente;
+            ctx.fillText(String(d < 1 ? prev + d : d - n), cx, cy);
+            continue;
+        }
+        const esFer = fer.has(b.mes * 100 + d);
+        if (esFer && col !== 6) {
+            ctx.fillStyle = est.sombra;
+            rrCal(ctx, cx - cw * 0.44, cy - rh * 0.45, cw * 0.88, rh * 0.9, rh * 0.15); ctx.fill();
+        }
+        ctx.fillStyle = (col === 6 || esFer) ? est.domingo : est.texto;
+        ctx.font = "bold " + (rh * 0.62) + "px " + fuente;
+        ctx.fillText(String(d), cx, cy);
+    }
+    ctx.restore();
+}
+function dibujarMesesCal(ctx, W, H) {
+    const fer = feriadosCal(cal.anio);
+    layoutCal(cal.diseno, W, H).meses.forEach(b => dibujarMesCal(ctx, b, cal.anio, cal.estilo, fer));
+}
+function pintarMesesCal() {
+    const L = lienzoCal(), cv = document.getElementById("cal-meses");
+    if (!L || !cv || !L.clientWidth) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const w = Math.round(L.clientWidth * dpr), h = Math.round(L.clientHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    dibujarMesesCal(ctx, w, h);
+}
+
+/* --- Medidas y precios --- */
+function productoCal() {
+    return (CAT.productos || []).find(p => p.visible_web !== false &&
+        /almanaque|calendario/i.test([p.id, p.nombre, p.categoria].join(" "))) || null;
+}
+function medidaDeTextoCal(t) {
+    const m = String(t || "").match(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)/i);
+    return m ? m[1].replace(",", ".") + "x" + m[2].replace(",", ".") : "";
+}
+function opcionesCal() {
+    const p = productoCal(), ops = [];
+    if (p) (p.variantes || []).forEach(v => {
+        if (v.activo === false || v.visible_web === false) return;
+        const med = medidaDeTextoCal((v.atributos && v.atributos.medida) || v.nombre);
+        if (!med || ops.some(o => o.medida === med)) return;
+        const precio = (v.precio == null || v.precio === "") ? null : Number(v.precio);
+        ops.push({ medida: med, sku: v.sku || "", precio: isFinite(precio) ? precio : null, producto: p.nombre });
+    });
+    if (!ops.length) Object.keys(PRECIOS_CAL_BASE).forEach(m =>
+        ops.push({ medida: m, sku: "", precio: PRECIOS_CAL_BASE[m], producto: "Almanaque con foto" }));
+    const area = o => o.medida.split("x").reduce((a, b) => a * Number(b), 1);
+    return ops.sort((a, b) => area(a) - area(b));
+}
+function opcionCalActual() { return cal.ops.find(o => o.medida === cal.medida) || cal.ops[0] || null; }
+function tamPxCal() {
+    const med = cal.medida, [a, b] = med.split("x").map(Number);
+    const px = PX_MEDIDA_CAL[med] || [Math.round(Math.max(a, b) / 2.54 * 381), Math.round(Math.min(a, b) / 2.54 * 381)];
+    return disenoCal().vertical ? { w: px[1], h: px[0] } : { w: px[0], h: px[1] };
+}
+function precioCalActual() {
+    const o = opcionCalActual();
+    const cant = Math.max(1, parseInt(document.getElementById("in-cant-cal").value) || 1);
+    return (o && o.precio != null) ? o.precio * cant : null;
+}
+function recalcularCal() {
+    const p = precioCalActual();
+    document.getElementById("precio-cal").innerText = p == null ? "A cotizar" : formatear(p);
+}
+
+/* --- Opciones de arriba (diseño, medida, año, colores) --- */
+function iconoDisenoCal(d) {
+    const W = d.vertical ? 22 : 30, H = d.vertical ? 30 : 22, lay = layoutCal(d.id, W, H), z = lay.zona;
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:' + W + 'px;height:' + H + 'px">' +
+        '<rect x=".5" y=".5" width="' + (W - 1) + '" height="' + (H - 1) + '" fill="#fff" stroke="#64748b"/>' +
+        '<rect x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" fill="#93c5fd"/>' +
+        lay.meses.map(m => '<rect x="' + m.x + '" y="' + m.y + '" width="' + m.w + '" height="' + m.h + '" fill="#ef4444" opacity=".75"/>').join("") +
+        '</svg>';
+}
+function chipsCal(contId, items, activo, html, alElegir) {
+    const cont = document.getElementById(contId);
+    cont.innerHTML = "";
+    items.forEach(it => {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "cal-chip" + (it === activo ? " activo" : "");
+        b.innerHTML = html(it);
+        b.onclick = () => { alElegir(it); pintarOpcionesCal(); };
+        cont.appendChild(b);
+    });
+}
+function pintarOpcionesCal() {
+    chipsCal("cal-disenos", DISENOS_CAL, disenoCal(), d => iconoDisenoCal(d) + escHtml(d.nombre),
+        d => { if (d.id !== cal.diseno) { cal.diseno = d.id; aplicarFormatoCal(); } });
+    chipsCal("cal-medidas", cal.ops, opcionCalActual(),
+        o => escHtml(o.medida) + " <small>" + (o.precio == null ? "a cotizar" : formatear(o.precio)) + "</small>",
+        o => { if (o.medida !== cal.medida) { cal.medida = o.medida; aplicarFormatoCal(); } });
+    const a0 = anioPorDefectoCal();
+    chipsCal("cal-anios", [a0, a0 + 1], cal.anio, a => String(a), a => { cal.anio = a; actualizarTextosCal(); pintarMesesCal(); });
+    chipsCal("cal-estilos", ESTILOS_CAL, cal.estilo,
+        e => '<span class="cal-muestra" style="background:' + e.fondo + ';border-color:' + e.borde + '"></span>' + escHtml(e.nombre),
+        e => elegirEstiloCal(e));
+}
+function elegirEstiloCal(e) {
+    const viejo = cal.estilo;
+    cal.estilo = e;
+    if (!cal.colorPropio) { lienzoCal().style.backgroundColor = e.fondo; document.getElementById("cal-color-fondo").value = e.fondo; }
+    /* El color del año sigue al estilo mientras el cliente no haya elegido otro. */
+    const ca = document.getElementById("cal-color-anio");
+    if (ca.value.toLowerCase() === viejo.acento.toLowerCase()) ca.value = e.acento;
+    const ct = document.getElementById("cal-color-texto");
+    if (ct.value.toLowerCase() === viejo.titulo.toLowerCase()) ct.value = e.titulo;
+    actualizarTextosCal();
+    pintarMesesCal();
+}
+/* La proporción del lienzo cambia: el ResizeObserver reescala lo que haya. */
+function aplicarFormatoCal() {
+    const t = tamPxCal(), L = lienzoCal();
+    L.style.aspectRatio = t.w + " / " + t.h;
+    recalcularCal();
+    setTimeout(() => { ajustarAltoVista(); revisarTamCal(); }, 0);
+}
+/* El ResizeObserver no avisa con la página de fondo: por eso los cambios de
+   formato también llaman a revisarTamCal() directamente. */
+function revisarTamCal() {
+    const L = lienzoCal(), w = L.clientWidth, h = L.clientHeight;
+    if (!w || !h) return;
+    const t = cal.tam;
+    cal.tam = { w, h };
+    if (t && (t.w !== w || t.h !== h)) reescalarCal(w / t.w, h / t.h);
+    pintarMesesCal();
+}
+function seguirTamanoCal() {
+    const L = lienzoCal();
+    if (L && window.ResizeObserver) new ResizeObserver(revisarTamCal).observe(L);
+    window.addEventListener("resize", () => setTimeout(revisarTamCal, 0));
+}
+function reescalarCal(kx, ky) {
+    const kt = Math.min(kx, ky);
+    lienzoCal().querySelectorAll(".foto-cal, .texto-cal").forEach(el => {
+        el.style.left = (parseFloat(el.style.left) || 0) * kx + "px";
+        el.style.top = (parseFloat(el.style.top) || 0) * ky + "px";
+        if (el.classList.contains("texto-cal")) el.style.fontSize = (parseFloat(el.style.fontSize) || 24) * kt + "px";
+        else if (el.classList.contains("sticker-cal")) {
+            el.style.width = el.offsetWidth * kt + "px"; el.style.height = el.offsetHeight * kt + "px";
+        } else { el.style.width = el.offsetWidth * kx + "px"; el.style.height = el.offsetHeight * ky + "px"; }
+    });
+    if (!cal.tocado) acomodarFotosCal();
+    ubicarTextosCal();
+}
+
+/* --- Ubicación automática: fotos en la zona libre y abajo la franja del año --- */
+function franjaCal() {
+    const L = lienzoCal(), z = layoutCal(cal.diseno, L.clientWidth, L.clientHeight).zona;
+    const hayTexto = !!document.querySelector("#lienzo-cal .texto-cal");
+    const fh = hayTexto ? z.h * (disenoCal().vertical ? 0.17 : 0.23) : 0;
+    return { fotos: { x: z.x, y: z.y, w: z.w, h: z.h - fh }, franja: { x: z.x, y: z.y + z.h - fh, w: z.w, h: fh } };
+}
+function fotosCal() { return [...lienzoCal().querySelectorAll(".foto-cal:not(.es-fondo):not(.sticker-cal)")]; }
+function acomodarFotosCal() {
+    const fotos = fotosCal(), n = fotos.length;
+    if (!n) return;
+    const a = franjaCal().fotos, g = Math.max(3, a.w * 0.015);
+    /* Cuántas columnas: la que deja cada cuadro más cerca de 4:3. */
+    let mejor = 1, dif = Infinity;
+    for (let c = 1; c <= n; c++) {
+        const r = Math.ceil(n / c), asp = ((a.w - (c - 1) * g) / c) / ((a.h - (r - 1) * g) / r);
+        const d = Math.abs(Math.log(asp / 1.33));
+        if (d < dif) { dif = d; mejor = c; }
+    }
+    const cols = mejor, filas = Math.ceil(n / cols), ch = (a.h - (filas - 1) * g) / filas;
+    fotos.forEach((el, i) => {
+        const f = Math.floor(i / cols), enFila = f === filas - 1 ? n - f * cols : cols;
+        const cw = (a.w - (enFila - 1) * g) / enFila, c = i - f * cols;
+        el.style.left = a.x + c * (cw + g) + "px"; el.style.top = a.y + f * (ch + g) + "px";
+        el.style.width = cw + "px"; el.style.height = ch + "px";
+    });
+}
+function reacomodarCal() {
+    if (!fotosCal().length) { alert("Primero agregá tus fotos."); return; }
+    cal.tocado = false;
+    acomodarFotosCal();
+}
+function medirTextoCal(el) {
+    const cv = medirTextoCal.cv || (medirTextoCal.cv = document.createElement("canvas")), ctx = cv.getContext("2d");
+    ctx.font = "bold 100px " + (el.style.fontFamily || "sans-serif");
+    const lineas = (el.textContent || " ").split("\n");
+    return { ancho: Math.max(...lineas.map(l => ctx.measureText(l).width)) / 100 * 1.06, alto: lineas.length * 1.1 };
+}
+/* Los textos que el cliente no movió se acomodan solos en la franja de abajo
+   de la zona de las fotos: el año a la izquierda y el texto a la derecha, o
+   uno solo al medio. */
+function ubicarTextosCal() {
+    const L = lienzoCal();
+    if (!L.clientWidth) return;
+    const anio = document.getElementById("cal-anio-el"), txt = document.getElementById("cal-texto-el");
+    const fr = franjaCal().franja, ambos = anio && txt;
+    [[anio, ambos ? 0 : null], [txt, ambos ? 1 : null]].forEach(([el, lado]) => {
+        if (!el || el.dataset.tocado) return;
+        const w = lado === null ? fr.w : (lado === 0 ? fr.w * 0.4 : fr.w * 0.6);
+        const x0 = fr.x + (lado === 1 ? fr.w * 0.4 : 0);
+        const m = medirTextoCal(el);
+        const fs = Math.max(8, Math.min(fr.h * 0.86 / m.alto, w * 0.94 / m.ancho));
+        el.style.fontSize = fs + "px";
+        el.style.left = x0 + w / 2 - el.offsetWidth / 2 + "px";
+        el.style.top = fr.y + fr.h / 2 - el.offsetHeight / 2 + "px";
+    });
+}
+function textoCalEl(id) {
+    let el = document.getElementById(id);
+    if (!el) {
+        el = document.createElement("div");
+        /* Los textos van arriba de las fotos: «Al frente» de una foto no los tapa. */
+        el.id = id; el.className = "texto-cal"; el.style.zIndex = 1000000 + (++zTop);
+        arrastrableCal(el); lienzoCal().appendChild(el);
+    }
+    return el;
+}
+function actualizarTextosCal() {
+    const conBorde = document.getElementById("cal-contorno").checked;
+    const habia = !!document.querySelector("#lienzo-cal .texto-cal");
+    const fijar = (id, texto, fuenteSel, colorSel) => {
+        let el = document.getElementById(id);
+        if (!texto) { if (el) { if (calSel === el) calSel = null; el.remove(); } return; }
+        el = textoCalEl(id);
+        const fam = FUENTES[+document.getElementById(fuenteSel).value || 0].css;
+        el.textContent = texto; el.style.fontFamily = fam;
+        el.style.color = document.getElementById(colorSel).value;
+        el.classList.toggle("con-contorno", conBorde);
+        /* La letra elegida puede no haber bajado todavía: al llegar cambia el
+           ancho del texto. */
+        if (document.fonts && document.fonts.load) document.fonts.load("bold 40px " + fam).then(ubicarTextosCal, () => {});
+    };
+    fijar("cal-anio-el", document.getElementById("cal-ver-anio").checked ? String(cal.anio) : "", "cal-fuente-anio", "cal-color-anio");
+    fijar("cal-texto-el", document.getElementById("cal-texto").value.trim(), "cal-fuente-texto", "cal-color-texto");
+    const hay = !!document.querySelector("#lienzo-cal .texto-cal");
+    if (hay !== habia && !cal.tocado) acomodarFotosCal();   // aparece o se va la franja de los textos
+    ubicarTextosCal();
+}
+
+/* --- Fotos, fondo y stickers --- */
+function nuevaFotoCal(url, clase, cors) {
+    const img = document.createElement("img");
+    if (cors) img.crossOrigin = "anonymous";   // stickers: sin esto el diseño no se puede guardar
+    img.src = url; img.className = "foto-cal" + (clase ? " " + clase : ""); img.draggable = false;
+    img.style.left = "10px"; img.style.top = "10px"; img.style.width = "120px"; img.style.height = "90px";
+    img.style.zIndex = ++zTop;
+    arrastrableCal(img); lienzoCal().appendChild(img); seleccionarCal(img);
+    return img;
+}
+async function subirFotosCal(ev) {
+    const files = [...ev.target.files];
+    ev.target.value = "";
+    if (!files.length) return;
+    const lugar = MAX_FOTOS_CAL - fotosCal().length;
+    if (lugar <= 0) { alert("El almanaque lleva hasta " + MAX_FOTOS_CAL + " fotos. Borrá alguna para poner otra."); return; }
+    if (files.length > lugar) alert("El almanaque lleva hasta " + MAX_FOTOS_CAL + " fotos: se agregan las primeras " + lugar + ".");
+    adjuntosEnProceso++;
+    try {
+        for (const file of files.slice(0, lugar)) {
+            const f = await comprimirFoto(file, MAX_LADO_TAZA);
+            if (!f) continue;
+            nuevaFotoCal(f.url);
+            if (!cal.tocado) acomodarFotosCal();
+        }
+    } finally {
+        adjuntosEnProceso--;
+    }
+}
+async function subirFondoCal(ev) {
+    const file = ev.target.files[0]; ev.target.value = ""; if (!file) return;
+    adjuntosEnProceso++;
+    try {
+        const f = await comprimirFoto(file, MAX_LADO_TAZA);
+        if (!f) return;
+        const viejo = lienzoCal().querySelector(".es-fondo"); if (viejo) viejo.remove();
+        const L = lienzoCal(), img = nuevaFotoCal(f.url, "es-fondo");
+        img.style.left = "0px"; img.style.top = "0px";
+        img.style.width = L.clientWidth + "px"; img.style.height = L.clientHeight + "px";
+        img.style.zIndex = --zBottom;
+    } finally {
+        adjuntosEnProceso--;
+    }
+}
+function colorFondoCal(c) { lienzoCal().style.backgroundColor = c; cal.colorPropio = true; }
+function stickerCal(url) {
+    const L = lienzoCal(), lado = Math.round(L.clientWidth * 0.12);
+    const el = nuevaFotoCal(url, "sticker-cal", true);
+    const z = franjaCal().fotos;
+    el.style.width = el.style.height = lado + "px";
+    el.style.left = z.x + z.w / 2 - lado / 2 + "px"; el.style.top = z.y + z.h / 2 - lado / 2 + "px";
+}
+
+/* --- Mover, elegir y editar lo elegido --- */
+function marcarTocadoCal(el) {
+    if (el.classList.contains("texto-cal")) el.dataset.tocado = "1";
+    else if (!el.classList.contains("es-fondo") && !el.classList.contains("sticker-cal")) cal.tocado = true;
+}
+function arrastrableCal(el) {
+    let sx, sy, l0, t0, activo = false;
+    el.addEventListener("pointerdown", e => {
+        seleccionarCal(el); activo = true;
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+        sx = e.clientX; sy = e.clientY; l0 = parseFloat(el.style.left) || 0; t0 = parseFloat(el.style.top) || 0;
+        e.preventDefault(); e.stopPropagation();
+    });
+    el.addEventListener("pointermove", e => {
+        if (!activo) return;
+        const L = lienzoCal(), dx = e.clientX - sx, dy = e.clientY - sy;
+        if (Math.abs(dx) + Math.abs(dy) < 3) return;
+        marcarTocadoCal(el);
+        /* Puede quedar a medias afuera de la hoja (se corta), pero no perderse. */
+        el.style.left = limitar(l0 + dx, -el.offsetWidth / 2, L.clientWidth - el.offsetWidth / 2) + "px";
+        el.style.top = limitar(t0 + dy, -el.offsetHeight / 2, L.clientHeight - el.offsetHeight / 2) + "px";
+    });
+    const soltar = () => { activo = false; };
+    el.addEventListener("pointerup", soltar); el.addEventListener("pointercancel", soltar);
+}
+function seleccionarCal(el) {
+    lienzoCal().querySelectorAll(".seleccionada").forEach(f => f.classList.remove("seleccionada"));
+    calSel = el;
+    if (!el) return;
+    el.classList.add("seleccionada");
+    const s = document.getElementById("slider-cal");
+    if (el.classList.contains("texto-cal")) { s.min = 8; s.max = 220; s.value = parseFloat(el.style.fontSize) || 24; }
+    else { s.min = 5; s.max = 250; s.value = Math.round(el.offsetWidth / lienzoCal().clientWidth * 100); }
+    document.getElementById("slider-rot-cal").value = parseFloat(el.dataset.rot) || 0;
+    document.getElementById("slider-borde-cal").value = parseInt(el.dataset.bw) || 0;
+}
+function tamSelCal(v) {
+    const el = calSel; if (!el) return;
+    marcarTocadoCal(el);
+    const cx = (parseFloat(el.style.left) || 0) + el.offsetWidth / 2, cy = (parseFloat(el.style.top) || 0) + el.offsetHeight / 2;
+    if (el.classList.contains("texto-cal")) el.style.fontSize = v + "px";
+    else {
+        const w = lienzoCal().clientWidth * v / 100, h = el.offsetHeight * w / (el.offsetWidth || 1);
+        el.style.width = w + "px"; el.style.height = h + "px";
+    }
+    el.style.left = cx - el.offsetWidth / 2 + "px"; el.style.top = cy - el.offsetHeight / 2 + "px";
+}
+function rotSelCal(v) { if (calSel) { calSel.dataset.rot = v; aplicarRot(calSel); } }
+function rotar90Cal() {
+    if (!calSel) return;
+    let r = (parseFloat(calSel.dataset.rot) || 0) + 90;
+    if (r > 180) r -= 360;
+    rotSelCal(r); document.getElementById("slider-rot-cal").value = r;
+}
+function bordeSelCal(v) { if (calSel && !calSel.classList.contains("texto-cal")) { calSel.dataset.bw = v; aplicarBorde(calSel); } }
+function bordeColorSelCal(c) { if (calSel && !calSel.classList.contains("texto-cal")) { calSel.dataset.bc = c; aplicarBorde(calSel); } }
+function frenteCal() { if (calSel) calSel.style.zIndex = (calSel.classList.contains("texto-cal") ? 1000000 : 0) + (++zTop); }
+function fondoSelCal() { if (calSel) calSel.style.zIndex = --zBottom; }
+function borrarSelCal() {
+    const el = calSel; if (!el) { alert("Tocá primero lo que querés borrar."); return; }
+    calSel = null;
+    if (el.id === "cal-anio-el") { document.getElementById("cal-ver-anio").checked = false; actualizarTextosCal(); return; }
+    if (el.id === "cal-texto-el") { document.getElementById("cal-texto").value = ""; actualizarTextosCal(); return; }
+    el.remove();
+    if (!cal.tocado) acomodarFotosCal();
+}
+function recortarSelCal() {
+    const el = calSel;
+    if (!el || el.tagName !== "IMG" || el.classList.contains("sticker-cal")) { alert("Tocá primero una foto del diseño."); return; }
+    if (!el.dataset.orig) el.dataset.orig = el.src;
+    abrirCrop(el.dataset.orig, res => { el.src = res; });
+}
+const CAJA_CAL = { lienzo: "lienzo-cal", id: "caja-sel-cal", sel: () => calSel, sliderRot: "slider-rot-cal", conAlto: true,
+    trasTam: el => { marcarTocadoCal(el); seleccionarCal(el); } };
+
+/* --- El diseño a tamaño de imprenta (lo mismo que se ve, más grande) --- */
+function lienzoCalACanvas(anchoPedido) {
+    const L = lienzoCal(), W0 = L.clientWidth, H0 = L.clientHeight;
+    if (!W0 || !H0) return null;
+    const t = tamPxCal();
+    let W = anchoPedido || t.w;
+    if (W * W * t.h / t.w > MAX_PX_CAL) W = Math.floor(Math.sqrt(MAX_PX_CAL * t.w / t.h));
+    const H = Math.round(W * t.h / t.w), esc = W / W0;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = L.style.backgroundColor || cal.estilo.fondo;
+    ctx.fillRect(0, 0, W, H);
+    [...L.querySelectorAll(".foto-cal, .texto-cal")]
+        .sort((a, b) => (parseInt(a.style.zIndex) || 0) - (parseInt(b.style.zIndex) || 0)).forEach(el => {
+        const w = el.offsetWidth * esc, h = el.offsetHeight * esc;
+        const x = (parseFloat(el.style.left) || 0) * esc, y = (parseFloat(el.style.top) || 0) * esc;
+        ctx.save();
+        ctx.translate(x + w / 2, y + h / 2); ctx.rotate((parseFloat(el.dataset.rot) || 0) * Math.PI / 180);
+        if (el.classList.contains("texto-cal")) {
+            const fs = (parseFloat(el.style.fontSize) || 24) * esc, lh = fs * 1.1;
+            ctx.font = "bold " + fs + "px " + (el.style.fontFamily || "sans-serif");
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            const lineas = (el.textContent || "").split("\n"), y0 = -(lineas.length - 1) * lh / 2;
+            if (el.classList.contains("con-contorno")) {
+                ctx.strokeStyle = "#fff"; ctx.lineWidth = fs * 0.12; ctx.lineJoin = "round";
+                lineas.forEach((ln, i) => ctx.strokeText(ln, 0, y0 + i * lh));
+            }
+            ctx.fillStyle = el.style.color || "#111";
+            lineas.forEach((ln, i) => ctx.fillText(ln, 0, y0 + i * lh));
+        } else {
+            const iw = el.naturalWidth, ih = el.naturalHeight, bw = (parseInt(el.dataset.bw) || 0) * esc;
+            if (iw && ih) {
+                try {
+                    if (el.classList.contains("sticker-cal")) {
+                        const s = Math.min(w / iw, h / ih);
+                        ctx.drawImage(el, -iw * s / 2, -ih * s / 2, iw * s, ih * s);
+                    } else {
+                        /* object-fit: cover, recortando parejo de los dos lados; el
+                           borde va por dentro, como en la vista (box-sizing). */
+                        const iW = w - 2 * bw, iH = h - 2 * bw, s = Math.max(iW / iw, iH / ih), sw = iW / s, sh = iH / s;
+                        ctx.drawImage(el, (iw - sw) / 2, (ih - sh) / 2, sw, sh, -w / 2 + bw, -h / 2 + bw, iW, iH);
+                    }
+                } catch (e) {}
+            }
+            if (bw > 0) { ctx.strokeStyle = el.dataset.bc || "#ffffff"; ctx.lineWidth = bw; ctx.strokeRect(-w / 2 + bw / 2, -h / 2 + bw / 2, w - bw, h - bw); }
+        }
+        ctx.restore();
+    });
+    dibujarMesesCal(ctx, W, H);
+    return cv;
+}
+async function verCalGrande() {
+    try { if (document.fonts) await document.fonts.ready; } catch (e) {}
+    const cv = lienzoCalACanvas(1800);
+    if (!cv) return;
+    try { document.getElementById("cal-ver-img").src = cv.toDataURL("image/jpeg", 0.85); } catch (e) { return; }
+    document.getElementById("modal-cal-ver").classList.remove("oculto");
+}
+
+/* --- Abrir y agregar al carrito --- */
+function abrirCalendario() {
+    cal.ops = opcionesCal();
+    if (!cal.ops.some(o => o.medida === cal.medida)) cal.medida = (cal.ops.find(o => o.medida === "15x21") || cal.ops[0]).medida;
+    cal.diseno = "alrededor"; cal.anio = anioPorDefectoCal(); cal.estilo = ESTILOS_CAL[0];
+    cal.tocado = false; cal.colorPropio = false;
+    const L = lienzoCal();
+    L.querySelectorAll(".foto-cal, .texto-cal").forEach(el => el.remove());
+    calSel = null;
+    L.style.backgroundColor = cal.estilo.fondo;
+    document.getElementById("cal-color-fondo").value = cal.estilo.fondo;
+    llenarSelectFuentes("cal-fuente-anio"); llenarSelectFuentes("cal-fuente-texto");
+    document.getElementById("cal-fuente-anio").value = 5;    // Retro
+    document.getElementById("cal-fuente-texto").value = 2;   // Manuscrita
+    document.getElementById("cal-color-anio").value = cal.estilo.acento;
+    document.getElementById("cal-color-texto").value = cal.estilo.titulo;
+    document.getElementById("cal-ver-anio").checked = true;
+    document.getElementById("cal-contorno").checked = true;
+    document.getElementById("cal-texto").value = "";
+    document.getElementById("slider-borde-cal").value = 0;
+    document.getElementById("slider-rot-cal").value = 0;
+    document.getElementById("in-cant-cal").value = 1;
+    pintarOpcionesCal();
+    aplicarFormatoCal();
+    mostrar("p-calendario");
+    /* setTimeout y no requestAnimationFrame: con la pestaña de fondo este no corre. */
+    setTimeout(() => { revisarTamCal(); actualizarTextosCal(); }, 0);
+}
+/* Si el catálogo llega con la pantalla abierta, se ponen los precios. */
+function refrescarCalAbierto() {
+    const ops = opcionesCal();
+    cal.ops = ops;
+    if (!ops.some(o => o.medida === cal.medida)) { cal.medida = (ops.find(o => o.medida === "15x21") || ops[0]).medida; aplicarFormatoCal(); }
+    pintarOpcionesCal(); recalcularCal();
+}
+async function agregarCalAlCarrito() {
+    if (adjuntosPendientes()) return;
+    const L = lienzoCal();
+    if (!L.querySelector(".foto-cal:not(.sticker-cal)") &&
+        !confirm("Tu almanaque todavía no tiene ninguna foto tuya. ¿Lo agregás igual?")) return;
+    if (!conDatosCliente(agregarCalAlCarrito)) return;
+    try { if (document.fonts) await document.fonts.ready; } catch (e) {}
+    const o = opcionCalActual(), d = disenoCal();
+    const cant = Math.max(1, parseInt(document.getElementById("in-cant-cal").value) || 1);
+    const fotos = fotosCal().map((img, i) => ({ name: "foto-almanaque-" + (i + 1) + ".jpg", url: img.src }));
+    const fondo = L.querySelector(".es-fondo");
+    if (fondo) fotos.push({ name: "fondo-almanaque.jpg", url: fondo.src });
+    const partes = [d.nombre, "colores " + cal.estilo.nombre, fotos.length + " foto(s)"];
+    const texto = document.getElementById("cal-texto").value.trim();
+    if (document.getElementById("cal-anio-el")) partes.push("año grande (letra " + FUENTES[+document.getElementById("cal-fuente-anio").value || 0].nombre + ")");
+    if (texto) partes.push('texto: "' + texto + '" (letra ' + FUENTES[+document.getElementById("cal-fuente-texto").value || 0].nombre + ')');
+    const cv = lienzoCalACanvas();
+    let diseno = null;
+    try { diseno = cv && cv.toDataURL("image/jpeg", 0.88); } catch (e) {}
+    if (diseno) { fotos.unshift({ name: "diseño-almanaque-" + o.medida + ".jpg", url: diseno }); partes.push("con diseño propio"); }
+    const unit = o.precio == null ? 0 : o.precio;
+    carrito.push({
+        id: Date.now() + Math.random(),
+        tipo: "Almanaque personalizado",
+        sku: o.sku || "", producto: o.producto || "Almanaque con foto", variante: "Almanaque " + o.medida + " · " + d.nombre,
+        cant: cant, precioUnit: unit, mods: [],
+        desc: "Almanaque " + cal.anio + " " + o.medida + " × " + cant,
+        detalle: partes.join(" · "),
+        subtotal: unit * cant,
+        aCotizar: o.precio == null, notaCotizar: "precio a confirmar",
+        fotos: fotos
+    });
+    medir("agregar_al_carrito", {
+        producto: "Almanaque con foto",
+        variante: "Almanaque " + o.medida + " · " + d.nombre,
+        cantidad: cant,
+        fotos_adjuntas: fotos.length,
+        value: totalCarrito(),
+        currency: "ARS"
+    });
+    actualizarBadges();
+    avisoAgregado();
+}
+(function prepararCal() {
+    const L = lienzoCal();
+    if (!L) return;
+    seguirTamanoCal();
+    seguirCajaSel(CAJA_CAL);
+    /* Tocar la hoja (no una foto) suelta lo elegido: así se ve limpio. */
+    L.addEventListener("pointerdown", e => { if (e.target === L) seleccionarCal(null); });
+})();
 
 /* =========================================================
    6) EVENTOS SOCIALES · GALERÍA
@@ -8931,7 +9714,7 @@ function quitarAdjunto(tipo, i) {
    8) CARRITO Y ENVÍO
    ========================================================= */
 function actualizarBadges() {
-    ["badge-taller", "badge-menu", "badge-cat", "badge-sim", "badge-souv", "badge-souv-2", "badge-taza", "badge-catmenu",
+    ["badge-taller", "badge-menu", "badge-cat", "badge-sim", "badge-souv", "badge-souv-2", "badge-taza", "badge-cal", "badge-catmenu",
      "badge-catalogo", "badge-albumes", "badge-stickers", "badge-ficha", "badge-donde",
      "badge-promos", "badge-recuerdo", "badge-servicios", "badge-sociales","badge-revelar"].forEach(id => {
         const el = document.getElementById(id); if (el) el.innerText = carrito.length;
@@ -9009,7 +9792,8 @@ function renderCarrito() {
                 thumbs = '<div class="mini-thumbs' + (abierto ? ' abierta' : '') + '">' +
                          visibles.map(f => '<img src="' + f.url + '">').join("") + extra + '</div>';
             }
-            const precioTxt = formatear(it.subtotal) + (it.aCotizar ? "<br><small>+ tamaño a cotizar</small>" : "");
+            const precioTxt = (it.notaCotizar && it.aCotizar && !it.subtotal) ? "A cotizar"
+                : formatear(it.subtotal) + (it.aCotizar ? "<br><small>+ " + (it.notaCotizar || "tamaño a cotizar") + "</small>" : "");
             /* desc y detalle llevan texto escrito por el cliente (el de la taza,
                la medida especial): iban al innerHTML tal cual, así que un
                «Feliz cumple <3» rompía la línea del carrito. */
@@ -9034,7 +9818,14 @@ function renderCarrito() {
     document.getElementById("btn-otra-medida").classList.toggle("oculto",
         !carrito.some(it => it.tipo === "Revelado de foto"));
     document.getElementById("total-carrito").innerHTML =
-        formatear(totalCarrito()) + (hayCotizar ? ' <small style="font-size:14px;color:#64748b;">+ medidas a cotizar</small>' : "");
+        formatear(totalCarrito()) + (hayCotizar ? ' <small style="font-size:14px;color:#64748b;">+ ' + textoACotizar() + '</small>' : "");
+}
+/* Qué falta cotizar: las medidas especiales del revelado o un producto que
+   todavía no tiene precio en la hoja (el almanaque, por ahora). */
+function textoACotizar() {
+    const sinPrecio = carrito.some(it => it.aCotizar && it.notaCotizar);
+    const medidas = carrito.some(it => it.aCotizar && !it.notaCotizar);
+    return medidas && sinPrecio ? "medidas y almanaque a cotizar" : sinPrecio ? "almanaque a cotizar" : "medidas a cotizar";
 }
 function gateBotonWA(activo) {
     const b = document.getElementById("btn-wa-final");
@@ -9232,11 +10023,11 @@ function mensajePedido(numero, carpeta, estado, subieronImagenes) {
     let totalImgs = 0;
     carrito.forEach((it, i) => {
         totalImgs += (it.fotos ? it.fotos.length : 0);
-        msg += (i + 1) + ") " + it.desc + "\n   " + it.detalle + " — " + formatear(it.subtotal) + (it.aCotizar ? " + tamaño a cotizar" : "") + "\n";
+        msg += (i + 1) + ") " + it.desc + "\n   " + it.detalle + " — " + ((it.notaCotizar && it.aCotizar && !it.subtotal) ? "a cotizar" : formatear(it.subtotal) + (it.aCotizar ? " + " + (it.notaCotizar || "tamaño a cotizar") : "")) + "\n";
         if (it.fotos) it.fotos.forEach((f, k) => { if (f.texto) msg += '   📝 Foto ' + (k + 1) + ': "' + f.texto + '" (letra ' + FUENTES[f.fuenteIdx || 0].nombre + ')\n'; });
     });
     msg += "\nTOTAL ESTIMADO: " + formatear(totalCarrito());
-    if (carrito.some(it => it.aCotizar)) msg += " (+ medidas especiales a cotizar)";
+    if (carrito.some(it => it.aCotizar)) msg += " (+ " + textoACotizar() + ")";
     msg += "\n";
     // DEMO: el enlace a la carpeta de Drive queda oculto en el mensaje de WhatsApp a propósito.
     /* Las imágenes viajan al Drive del negocio con el pedido: pedírselas de nuevo
@@ -9471,6 +10262,7 @@ function cerrarStickers() {
     document.getElementById('modal-stickers').classList.add('oculto');
 }
 function inyectarSticker(url) {
+    if (destinoStickerActual === 'calendario') { stickerCal(url); cerrarStickers(); return; }
     if (destinoStickerActual === 'taza') {
         const lienzo = document.getElementById("lienzo-taza");
         const img = document.createElement("img");
