@@ -166,7 +166,7 @@ const grupo = new URLSearchParams(location.search).get('grupo');  // un evento d
 const clave = 'tf_galeria_' + (evento || 'lista');
 const dir = 'eventos/' + evento + '/';
 const dirFotos = 'https://fotos.trelewflash.com.ar/eventos/' + evento + '/fotos/';
-const fotoUrl = n => `${dirFotos}${n}.webp?v=1100px`;
+const fotoUrl = n => `${dirFotos}${n}.webp?v=b900`;
 try {
   // Las selecciones guardadas antes eran solo una lista de nombres.
   sel = new Map(JSON.parse(localStorage.getItem(clave) || '[]').map(x => {
