@@ -166,7 +166,8 @@ const grupo = new URLSearchParams(location.search).get('grupo');  // un evento d
 const clave = 'tf_galeria_' + (evento || 'lista');
 const dir = 'eventos/' + evento + '/';
 const dirFotos = 'https://fotos.trelewflash.com.ar/eventos/' + evento + '/fotos/';
-const fotoUrl = n => `${dirFotos}${n}.webp?v=b900`;
+// Cada foto puede traer su versión (`v`, sale del contenido): una retocada cambia de dirección y no queda la vieja en caché.
+const fotoUrl = f => `${dirFotos}${f.n}.webp?v=${f.v || 'b900'}`;
 try {
   // Las selecciones guardadas antes eran solo una lista de nombres.
   sel = new Map(JSON.parse(localStorage.getItem(clave) || '[]').map(x => {
@@ -268,7 +269,7 @@ function pintar() {
   else if (soloSel) g.innerHTML = lista.map((f, i) => filaElegida(f, i)).join('');
   else g.innerHTML = lista.map((f, i) =>
     `<div class="f${sel.has(f.n) ? ' sel' : ''}" style="flex-basis:${f.w / f.h * 150}px" data-i="${i}">
-      <img loading="lazy" src="${fotoUrl(f.n)}" width="${f.w}" height="${f.h}" alt="">
+      <img loading="lazy" src="${fotoUrl(f)}" width="${f.w}" height="${f.h}" alt="">
       <span class="num">${numero(f.n)}</span><span class="ck" data-ck="1">✓</span>
       ${sel.has(f.n) ? `<span class="ped">${describir(sel.get(f.n))}</span>` : ''}</div>`).join('');
   refrescarCuenta();
@@ -278,7 +279,7 @@ function pintar() {
 function filaElegida(f, i) {
   const p = sel.get(f.n);
   return `<div class="fila" data-i="${i}">
-    <img loading="lazy" src="${fotoUrl(f.n)}" alt="">
+    <img loading="lazy" src="${fotoUrl(f)}" alt="">
     <div class="det">
       <span class="cab"><b>Foto ${numero(f.n)}</b><b>${plata(subtotal(p))}</b></span>
       <label><input type="checkbox" data-c="impresa"${p.impresa ? ' checked' : ''}> Impresa</label>
@@ -343,7 +344,7 @@ function refrescarCuenta() {
 function abrir(i) {
   actual = (i + lista.length) % lista.length;
   const f = lista[actual];
-  $('grande').src = fotoUrl(f.n);
+  $('grande').src = fotoUrl(f);
   const p = sel.get(f.n);
   $('vt').textContent = 'Foto ' + numero(f.n) + ' · ' + (actual + 1) + ' de ' + lista.length + (p ? ' · ' + plata(subtotal(p)) : '');
   $('vel').textContent = p ? '★ Elegida (sacar)' : '☆ Elegir';
