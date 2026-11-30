@@ -30,6 +30,7 @@ on:
       - ".github/workflows/paginas-eventos.yml"
       - ".github/scripts/paginas-eventos.ps1"
       - ".github/scripts/instituciones.json"
+      - ".github/scripts/contexto-eventos.json"
 
 permissions:
   contents: write

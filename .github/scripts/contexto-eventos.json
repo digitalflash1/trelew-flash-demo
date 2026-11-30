@@ -1,0 +1,91 @@
+{
+  "_leeme": "Textos que explican un tipo de evento o un lugar en las páginas e/<id>/ (para Google y para quien llega). 're' se busca en el título del evento (tipos) o en el lugar y el título (lugares), sin distinguir mayúsculas. Solo datos verificados: cada entrada lleva sus fuentes, que no se publican. Lo de cada escuela o academia va en instituciones.json (acerca, direccion, desde, a_cargo).",
+  "tipos": [
+    {
+      "id": "flor-blanca",
+      "re": "flor\\s+blanca",
+      "titulo": "¿Qué es la Misa de la Flor Blanca?",
+      "texto": "Es una celebración de los colegios de las Hijas de María Auxiliadora, las hermanas salesianas, que se hace en sus colegios de todo el mundo. Los alumnos, sobre todo los que terminan, le llevan una flor blanca a la Virgen María Auxiliadora para agradecer los años compartidos en el colegio y pedir por lo que viene. Es una de las despedidas más emotivas del año para los egresados y sus familias.",
+      "fuentes": ["https://diariodecuyo.com.ar/sanjuan/Que-significa-esta-ofrenda-20101125-0166.html", "https://cholilaonline.ar/2024/12/egresados-instituto-maria-auxiliadora.html"]
+    },
+    {
+      "id": "confirmacion",
+      "re": "confirmaci[oó]n",
+      "titulo": "¿Qué es la Confirmación?",
+      "texto": "La Confirmación es el sacramento con el que los jóvenes confirman la fe que recibieron en el bautismo, después de un tiempo de catequesis en su parroquia o colegio. La celebra el obispo, o un sacerdote enviado por él, y cada confirmando va acompañado por su padrino o madrina.",
+      "fuentes": []
+    },
+    {
+      "id": "comunion",
+      "re": "comuni[oó]n",
+      "titulo": "¿Qué es la Primera Comunión?",
+      "texto": "La Primera Comunión es el sacramento en el que los chicos reciben por primera vez la Eucaristía, después de la catequesis en su parroquia o colegio. Es una fiesta de toda la familia, con los padrinos y los compañeros de catequesis.",
+      "fuentes": []
+    },
+    {
+      "id": "jura-abogados",
+      "re": "abogad",
+      "titulo": "¿Qué es la Jura de abogados?",
+      "texto": "Es el acto en el que los abogados y abogadas recién recibidos juran y reciben su matrícula para poder ejercer la profesión. En Trelew la hace el Colegio Público de Abogados varias veces por año, y cada nuevo matriculado jura acompañado por su familia.",
+      "fuentes": ["https://cpatw.org.ar/contacto/"]
+    },
+    {
+      "id": "jura-bandera",
+      "re": "(jura|promesa)\\b.*bandera|bandera.*\\b(jura|promesa)",
+      "titulo": "¿Qué es la jura de la Bandera?",
+      "texto": "La jura (o promesa) de lealtad a la Bandera se hace alrededor del 20 de junio, Día de la Bandera, que recuerda la muerte de su creador, Manuel Belgrano, en 1820. En las escuelas la hacen los alumnos de 4.º grado; en las fuerzas de seguridad, los cadetes y aspirantes.",
+      "fuentes": []
+    },
+    {
+      "id": "colacion",
+      "re": "colaci[oó]n",
+      "titulo": "¿Qué es una colación de grado?",
+      "texto": "La colación es el acto en el que la universidad o el instituto entrega los diplomas a quienes terminaron su carrera. Cada egresado pasa a recibir su título frente a sus familias y profesores.",
+      "fuentes": []
+    },
+    {
+      "id": "diplomas",
+      "re": "entrega\\s+de\\s+diplomas",
+      "titulo": "Entrega de diplomas",
+      "texto": "En la entrega de diplomas, la institución despide a los alumnos que terminaron sus estudios: cada egresado pasa a recibir su diploma frente a sus familias y profesores.",
+      "fuentes": []
+    },
+    {
+      "id": "dia-tradicion",
+      "re": "d[ií]a\\s+de\\s+la\\s+tradici[oó]n",
+      "titulo": "¿Por qué se celebra el Día de la Tradición?",
+      "texto": "El Día de la Tradición es el 10 de noviembre, el día en que nació José Hernández (1834), el autor del «Martín Fierro». En escuelas, jardines y academias se festeja con danzas folklóricas, peñas y ropa de gaucho y de paisana.",
+      "fuentes": []
+    },
+    {
+      "id": "dia-folklore",
+      "re": "d[ií]a\\s+del\\s+(folkl|folcl)",
+      "titulo": "¿Por qué el Día del Folklore es el 22 de agosto?",
+      "texto": "El 22 de agosto de 1846 el inglés William Thoms usó por primera vez la palabra «folklore», y el mismo día de 1865 nació Juan Bautista Ambrosetti, pionero de los estudios del folklore argentino. Por eso ese día se celebra tanto el Día Mundial del Folklore como el del Folklore Argentino.",
+      "fuentes": ["https://www.lanacion.com.ar/sociedad/dia-del-folclore-argentino-por-que-se-celebra-hoy-nid22082025"]
+    }
+  ],
+  "lugares": [
+    {
+      "id": "san-pedro-y-san-pablo",
+      "re": "san\\s+pedro\\s+y\\s+san\\s+pablo",
+      "nombre": "la Parroquia San Pedro y San Pablo",
+      "texto": "La Parroquia San Pedro y San Pablo está sobre la avenida Yrigoyen, en Trelew, y pertenece a la Diócesis de Rawson, cuya sede es la Catedral María Auxiliadora.",
+      "fuentes": ["https://cholilaonline.ar/2025/04/merino-misa-resurreccion.html", "https://cholilaonline.ar/2022/04/via-crucis-en-la-parroquia-san-pedro-y-san-pablo.html"]
+    },
+    {
+      "id": "catedral",
+      "re": "catedral",
+      "nombre": "la Catedral María Auxiliadora",
+      "texto": "La Catedral María Auxiliadora de Trelew es la sede de la Diócesis de Rawson, que el papa Francisco creó el 19 de octubre de 2023 separándola de la de Comodoro Rivadavia: fue la primera diócesis que creó en la Argentina. La iglesia empezó a funcionar como catedral el 17 de febrero de 2024, y su primer obispo es monseñor Roberto Pío Álvarez.",
+      "fuentes": ["https://www.aciprensa.com/noticias/101655/argentina-papa-francisco-crea-una-diocesis-y-nombra-a-su-primer-obispo", "https://cholilaonline.ar/2024/02/torres-participo-de-la-consagracion-de-la-nueva-catedral-de-trelew.html"]
+    },
+    {
+      "id": "teatro-verdi",
+      "re": "\\bver[dg]i\\b",
+      "nombre": "el Teatro Verdi",
+      "texto": "El Teatro Verdi es la sala de la Sociedad Italiana de Socorros Mutuos «Paz y Patria», que fundó la comunidad italiana de Trelew en 1908. El salón, que lleva el nombre del compositor Giuseppe Verdi, empezó a funcionar el 20 de septiembre de 1914; después fue cine, se reinauguró en 2007 y en 2018 estrenó sus 228 butacas nuevas.",
+      "fuentes": ["https://diariojornada.com.ar/107007/magazine/cumple_100_anos_el_salon_teatro_verdi_de_trelew", "https://diariojornada.com.ar/207216/magazine/trelew_inauguran_las_228_butacas_en_el_teatro_verdi"]
+    }
+  ]
+}

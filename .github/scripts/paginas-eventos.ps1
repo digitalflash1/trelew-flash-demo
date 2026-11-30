@@ -35,6 +35,13 @@ if (-not $data.ok -or -not $data.eventos -or @($data.eventos).Count -eq 0) {
 $institucionesPath = Join-Path $PSScriptRoot "instituciones.json"
 $instituciones = [System.IO.File]::ReadAllText($institucionesPath, $utf8) | ConvertFrom-Json
 
+# Contexto para Google y para quien llega (30/11/2026): qué es cada tipo de
+# evento (Misa de la Flor Blanca, jura de abogados, Día de la Tradición…) y
+# algunos lugares. Lo de cada institución (acerca, direccion, desde, a_cargo)
+# va en instituciones.json; lo que está en «a_confirmar» no se publica.
+$contextoPath = Join-Path $PSScriptRoot "contexto-eventos.json"
+$contexto = [System.IO.File]::ReadAllText($contextoPath, $utf8) | ConvertFrom-Json
+
 $tiposAuto = @(
     @{ re = '\bJard[ií]n\s*(?:N\s*[°º.]\s*)?(\d{2,4})\b'; tipo = 'jardin'; nombre = 'Jardín' },
     @{ re = '\bInstituto\s*(?:N\s*[°º.]\s*)?(\d{3,4})\b'; tipo = 'instituto'; nombre = 'Instituto' },
@@ -58,6 +65,8 @@ function InstitucionDe([string]$titulo) {
             return [pscustomobject]@{
                 id = [string]$inst.id; nombre = Comillas ([string]$inst.nombre); corto = $corto; tipo = $tipo
                 instagram = [string]$inst.instagram; facebook = [string]$inst.facebook
+                acerca = [string]$inst.acerca; direccion = [string]$inst.direccion
+                desde = [string]$inst.desde; aCargo = [string]$inst.a_cargo
             }
         }
     }
@@ -67,7 +76,7 @@ function InstitucionDe([string]$titulo) {
             if ($num -lt 1) { continue }
             return [pscustomobject]@{
                 id = "$($t.tipo)-$num"; nombre = "$($t.nombre) N° $num"; corto = "$($t.nombre) $num"; tipo = $t.tipo
-                instagram = ""; facebook = ""
+                instagram = ""; facebook = ""; acerca = ""; direccion = ""; desde = ""; aCargo = ""
             }
         }
     }
@@ -81,6 +90,60 @@ function BloqueInstitucion($inst) {
     if ($inst.facebook) { $links += "<a href=`"$(Esc $inst.facebook)`" target=`"_blank`" rel=`"noopener`">Facebook</a>" }
     if ($links.Count -eq 0) { return "" }
     return "`n<div class=`"trelewflash-institucion`"><p style=`"font-size:0.9em;color:#666;`">$(Esc $inst.nombre) · $($links -join ' · ')</p></div>"
+}
+
+function DatosInstitucion($inst) {
+    $li = @()
+    if ($inst.direccion) { $li += "<li>📍 <b>Dirección:</b> $(Esc $inst.direccion)</li>" }
+    if ($inst.desde) { $li += "<li>🗓️ <b>Desde:</b> $(Esc $inst.desde)</li>" }
+    if ($inst.aCargo) { $li += "<li>👤 <b>A cargo:</b> $(Esc $inst.aCargo)</li>" }
+    if ($li.Count -eq 0) { return "" }
+    return "<ul class=`"datos`">" + ($li -join "") + "</ul>"
+}
+
+# «Sobre <institución>»: su historia y sus datos, si están cargados.
+function CajaSobreInstitucion($inst, [string]$enlace) {
+    if (-not $inst) { return "" }
+    if (-not ($inst.acerca -or $inst.direccion -or $inst.desde -or $inst.aCargo)) { return "" }
+    $p = ""
+    if ($inst.acerca) { $p = "<p>$(Esc $inst.acerca)</p>" }
+    $l = ""
+    if ($enlace) { $l = "`n<p><a href=`"$(Esc $enlace)`">Todas las fotos de $(Esc $inst.corto) ›</a></p>" }
+    return "<section class=`"caja`">`n<h2>Sobre $(Esc $inst.corto)</h2>`n$p$(DatosInstitucion $inst)$l`n</section>"
+}
+
+# Qué es este tipo de evento y dónde se hizo (contexto-eventos.json). El
+# primer tipo que coincide con el título, y el primer lugar.
+function CajasContexto($o) {
+    $cajas = @()
+    foreach ($t in @($contexto.tipos)) {
+        if ($o.titulo -match $t.re) {
+            $cajas += "<section class=`"caja`">`n<h2>$(Esc $t.titulo)</h2>`n<p>$(Esc $t.texto)</p>`n</section>"
+            break
+        }
+    }
+    foreach ($l in @($contexto.lugares)) {
+        if (($o.lugar + " " + $o.titulo) -match $l.re) {
+            $cajas += "<section class=`"caja`">`n<h2>Sobre $(Esc $l.nombre)</h2>`n<p>$(Esc $l.texto)</p>`n</section>"
+            break
+        }
+    }
+    return ($cajas -join "`n")
+}
+
+# La institución para schema.org, con lo que se sepa de ella.
+function OrgLd($inst, [string]$ciudad) {
+    $tipoOrg = "Organization"
+    if ($inst.tipo -in @("escuela", "jardin", "instituto")) { $tipoOrg = "EducationalOrganization" }
+    $dir = [ordered]@{ "@type" = "PostalAddress" }
+    if ($inst.direccion) { $dir["streetAddress"] = $inst.direccion }
+    $dir["addressLocality"] = $ciudad; $dir["addressRegion"] = "Chubut"; $dir["addressCountry"] = "AR"
+    $org = [ordered]@{ "@type" = $tipoOrg; "name" = $inst.nombre; "address" = $dir }
+    if ($inst.acerca) { $org["description"] = $inst.acerca }
+    if ($inst.desde -match '^\d{4}$') { $org["foundingDate"] = $inst.desde }
+    $sameAs = @(@($inst.instagram, $inst.facebook) | Where-Object { $_ })
+    if ($sameAs.Count) { $org["sameAs"] = $sameAs }
+    return $org
 }
 
 function CiudadDe([string]$texto) {
@@ -241,6 +304,9 @@ h1{font-size:1.5em;line-height:1.2;margin:0 0 6px}
 .caja{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:12px 16px;margin:16px 0}
 .caja h2{font-size:1.1em;margin:0 0 6px}
 .caja ol{margin:0;padding-left:20px}
+.caja p{margin:0 0 8px}
+.datos{list-style:none;margin:6px 0 0;padding:0}
+.datos li{padding:2px 0}
 .lista{list-style:none;margin:0;padding:0}
 .lista li{padding:8px 0;border-top:1px solid #f1f5f9}
 .lista li:first-child{border-top:0}
@@ -371,21 +437,22 @@ $(($hermanos | ForEach-Object { LiEvento $_ }) -join "`n")
     else { $migas.Add(@("Fotos de eventos", ($sitio + "e/"))) }
     $migas.Add(@($o.titulo, $o.url))
 
+    $pagina = [ordered]@{
+        "@type" = "WebPage"
+        "@id" = $o.url
+        "url" = $o.url
+        "name" = "Fotos de " + $o.titulo
+        "description" = $desc
+        "inLanguage" = "es-AR"
+        "primaryImageOfPage" = [ordered]@{ "@type" = "ImageObject"; "url" = $o.img }
+    }
+    if ($inst) { $pagina["about"] = OrgLd $inst $grupo.ciudad }
     $ld = JsonLd ([ordered]@{
         "@context" = "https://schema.org"
-        "@graph" = @(
-            [ordered]@{
-                "@type" = "WebPage"
-                "@id" = $o.url
-                "url" = $o.url
-                "name" = "Fotos de " + $o.titulo
-                "description" = $desc
-                "inLanguage" = "es-AR"
-                "primaryImageOfPage" = [ordered]@{ "@type" = "ImageObject"; "url" = $o.img }
-            },
-            (MigasLd $migas)
-        )
+        "@graph" = @($pagina, (MigasLd $migas))
     })
+    $contextoEv = CajasContexto $o
+    $sobreInst = CajaSobreInstitucion $inst ""
 
     $extra = @"
 
@@ -413,6 +480,8 @@ $parrafo
 $pasos
 </ol>
 </section>
+$contextoEv
+$sobreInst
 $cajaInst
 <section class="caja">
 <h2>Más fotos de eventos en Trelew</h2>
@@ -503,11 +572,7 @@ $(($mismas | ForEach-Object { LiInstitucion $_ }) -join "`n")
 
     $wa = "https://wa.me/$telWa" + "?text=" + [uri]::EscapeDataString("Hola! Busco las fotos de un acto de " + $inst.corto + ".")
     $migas = @(@("Inicio", $sitio), @("Fotos por escuela", ($sitio + "fotos/")), @($inst.corto, $g.url))
-    $sameAs = @(@($inst.instagram, $inst.facebook) | Where-Object { $_ })
-    $tipoOrg = "Organization"
-    if ($inst.tipo -in @("escuela", "jardin", "instituto")) { $tipoOrg = "EducationalOrganization" }
-    $org = [ordered]@{ "@type" = $tipoOrg; "name" = $inst.nombre; "address" = [ordered]@{ "@type" = "PostalAddress"; "addressLocality" = $g.ciudad; "addressRegion" = "Chubut"; "addressCountry" = "AR" } }
-    if ($sameAs.Count) { $org["sameAs"] = $sameAs }
+    $org = OrgLd $inst $g.ciudad
     $ld = JsonLd ([ordered]@{
         "@context" = "https://schema.org"
         "@graph" = @(
@@ -534,6 +599,7 @@ $(Migas $migas)
 <p class="dato">📍 $(Esc $g.ciudad) · $(Esc $cant)$(Esc $rango)</p>
 <img class="portada" src="$(Esc $lista[0].img)" alt="Fotos de $(Esc $lista[0].titulo)" loading="eager">
 <p>Acá están todas las fotos que sacamos en los actos y eventos de $(Esc $inst.corto), ordenadas por año. Elegí el evento, buscá tus fotos y pedilas por WhatsApp.</p>$(BloqueInstitucion $inst)
+$(CajaSobreInstitucion $inst "")
 $($bloques -join "`n")
 <section class="caja">
 <h2>¿No encontrás tu acto?</h2>
