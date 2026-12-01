@@ -123,11 +123,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="canonical" href="https://trelewflash.com.ar/">
 <meta property="og:title" content="Trelewflash · Armá tu pedido de fotos">
 <meta property="og:description" content="Revelado, souvenirs, tazas y regalos con tu foto. Armá el pedido desde el celular y lo terminamos por WhatsApp.">
-<meta property="og:image" content="https://trelewflash.com.ar/assets/og-image.jpg?v=2">
+<meta property="og:image" content="https://trelewflash.com.ar/assets/og-image.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Trelewflash · Revelado, souvenirs y regalos con tu foto">
+<meta property="og:image:alt" content="Trelewflash sobre un fondo oscuro con un destello amarillo">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Trelewflash · Armá tu pedido de fotos">
+<meta name="twitter:description" content="Revelado, souvenirs, tazas y regalos con tu foto. Armá el pedido desde el celular y lo terminamos por WhatsApp.">
+<meta name="twitter:image" content="https://trelewflash.com.ar/assets/og-image.jpg?v=3">
 
 <!-- Datos del negocio para Google (ficha local): dirección, horario, teléfono y
      redes. ⚠️ Están repetidos a mano respecto de LOCAL / TELEFONO_WA del script
@@ -322,6 +325,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     /* Preguntas frecuentes de la portada: una columna angosta, debajo de todo. */
     .portada-faq { max-width: 760px; margin: 28px auto 8px; padding: 0 16px; box-sizing: border-box; }
     .portada-faq .caja-titulo { font-size: 20px; font-weight: bold; color: var(--color-principal); margin: 0 0 12px; }
+    .portada-como-comprar { grid-column: 1 / -1; width: 100%; max-width: 1120px; margin: 34px auto 12px; padding: 0 16px; }
+    .portada-como-comprar h2 { margin: 0 0 14px; font: 400 28px/1 'Anton','Bebas Neue',sans-serif; color: #111111; text-transform: uppercase; letter-spacing: .02em; }
+    .comprar-pasos { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+    .comprar-paso { min-width: 0; padding: 14px; background: #F1EFE4; border: 2px solid #111111; border-radius: 16px; color: #111111; }
+    .comprar-paso img { display: block; width: min(100%,150px); height: auto; margin: 0 auto 10px; }
+    .comprar-paso h3 { margin: 0 0 4px; font: 400 20px/1.1 'Anton','Bebas Neue',sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+    .comprar-paso p { margin: 0; font-size: 14px; line-height: 1.35; }
+    @media (min-width: 760px) { .comprar-pasos { grid-template-columns: repeat(4,minmax(0,1fr)); } }
     .faq-item { background: #fff; border: 2px solid #111; border-radius: 12px; margin: 0 0 8px; padding: 0 14px; }
     .faq-item summary { cursor: pointer; padding: 12px 0; font-weight: bold; font-size: 15px; line-height: 1.35; list-style: none; position: relative; padding-right: 26px; }
     .faq-item summary::-webkit-details-marker { display: none; }
@@ -1681,6 +1692,27 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p>Si cubrimos el evento, las fotos están en
         <a href="#" onclick="abrirEventos(); return false;">Fotos de eventos sociales</a>: buscás el evento,
         elegís las tuyas y las pedís por WhatsApp, impresas o en digital.</p></details>
+</section>
+<section class="portada-como-comprar" aria-labelledby="comprar-titulo">
+    <h2 class="caja-titulo" id="comprar-titulo">Cómo comprar tus fotos</h2>
+    <div class="comprar-pasos">
+        <article class="comprar-paso">
+            <img src="assets/ilustraciones/comprar-buscar.svg" width="200" height="160" loading="lazy" alt="Lupa buscando un evento en una grilla de fotos">
+            <h3>1. Buscá tu evento</h3><p>Encontralo por la fecha, el lugar o el nombre.</p>
+        </article>
+        <article class="comprar-paso">
+            <img src="assets/ilustraciones/comprar-elegir.svg" width="200" height="160" loading="lazy" alt="Foto seleccionada con una marca de verificación">
+            <h3>2. Elegí tus fotos</h3><p>Tocá las que más te gusten para sumarlas al pedido.</p>
+        </article>
+        <article class="comprar-paso">
+            <img src="assets/ilustraciones/comprar-whatsapp.svg" width="200" height="160" loading="lazy" alt="Celular con un mensaje de WhatsApp">
+            <h3>3. Pedilas por WhatsApp</h3><p>Nos llega tu selección y arreglamos los detalles.</p>
+        </article>
+        <article class="comprar-paso">
+            <img src="assets/ilustraciones/comprar-recibir.svg" width="200" height="160" loading="lazy" alt="Foto que se descarga en un celular">
+            <h3>4. Recibilas</h3><p>Coordinamos el pago y la entrega con vos.</p>
+        </article>
+    </div>
 </section>
 </div>
 
@@ -8928,7 +8960,7 @@ function portadaEventoFallo(img) {
 /* Eventos con galería propia (galeria/): se ven en la lista como cualquier otro,
    pero la tarjeta abre la galería en vez del PDF. No salen de la hoja. */
 const EVENTOS_GALERIA = [{
-    galeria: "galeria/?e=sandra-halloween",
+    galeria: "galeria/compartir/sandra-halloween/",
     titulo: "Sandra Liberatti, Halloween",
     lugar: "Teatro Verdi",
     fecha: "2026-10-31",

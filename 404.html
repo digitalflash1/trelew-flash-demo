@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trelewflash</title>
-<meta name="robots" content="noindex">
+<title>No encontramos esa página · Trelewflash</title>
+<meta name="robots" content="noindex, follow">
+<style>
+  :root{color-scheme:dark;--am:#FFE81A;--ng:#111111;--bl:#F1EFE4}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;padding:28px 20px;background:var(--ng);color:var(--bl);font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center}
+  main{width:min(100%,620px)}
+  img{display:block;width:min(100%,520px);height:auto;margin:0 auto 18px}
+  h1{font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(42px,11vw,76px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;color:var(--am);margin:0 0 12px}
+  p{font-size:clamp(16px,4vw,19px);margin:0 0 22px}
+  a{display:inline-block;padding:13px 20px;border:3px solid var(--am);border-radius:999px;color:var(--ng);background:var(--am);font-weight:800;text-decoration:none}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- GitHub Pages muestra esta página para cualquier dirección que no existe.
      Un enlace e/<id>/ de un evento que todavía no tiene su página (se arman
      cada hora, ver .github/workflows/paginas-eventos.yml) va directo al
@@ -15,11 +26,16 @@
     var i = ruta.indexOf("/e/");
     var base = (i >= 0) ? ruta.slice(0, i + 1) : "/";
     var m = (i >= 0) ? ruta.slice(i + 3).match(/^([a-z0-9-]+)\/?(index\.html)?$/) : null;
-    location.replace(base + (m ? "?ver=eventos&evento=" + m[1] : "") + location.hash);
+    if (m) location.replace(base + "?ver=eventos&evento=" + m[1] + location.hash);
 })();
 </script>
 </head>
-<body style="font-family:sans-serif;text-align:center;padding:40px 16px;">
-<p><a href="/">Ir a Trelewflash</a></p>
+<body>
+<main>
+  <img src="/assets/ilustraciones/camara-404.svg?v=2" width="520" height="360" alt="">
+  <h1>¡Flash!<br>Acá no hay nada</h1>
+  <p>No encontramos esa página. Volvé a Trelewflash y buscamos otra cosa.</p>
+  <a href="/">Volver a Trelewflash</a>
+</main>
 </body>
 </html>

@@ -4,356 +4,458 @@
 "titulo": "Telas En Los Aires Dia Domingo 20.30Hs - SALON TELAS EN LOS AIRES",
 "fecha": "30/11/2026",
 "orden": "2026-11-30",
-"web": "telas-en-los-aires-dia-domingo-20-30hs-2026-11"
+"web": "telas-en-los-aires-dia-domingo-20-30hs-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/telas-en-los-aires-dia-domingo-20-30hs-2026-11/"
 },
 {
 "id": "mv-dance-2026-11",
 "titulo": "Mv Dance - TEATRO EL ARBOL",
 "fecha": "30/11/2026",
 "orden": "2026-11-30",
-"web": "mv-dance-2026-11"
+"web": "mv-dance-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/mv-dance-2026-11/"
 },
 {
 "id": "telas-en-los-aires-dia-sabado-2026-11",
 "titulo": "Telas En Los Aires Dia Sabado - SALON TE EN LOS AIRES",
 "fecha": "29/11/2026",
 "orden": "2026-11-29",
-"web": "telas-en-los-aires-dia-sabado-2026-11"
+"web": "telas-en-los-aires-dia-sabado-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/telas-en-los-aires-dia-sabado-2026-11/"
 },
 {
 "id": "telas-en-el-aire-domingo-18-00hs-2026-11",
 "titulo": "Telas En El Aire -Domingo 18.00Hs - SALON TELAS EN EL AIRE",
 "fecha": "29/11/2026",
 "orden": "2026-11-29",
-"web": "telas-en-el-aire-domingo-18-00hs-2026-11"
+"web": "telas-en-el-aire-domingo-18-00hs-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/telas-en-el-aire-domingo-18-00hs-2026-11/"
 },
 {
 "id": "kya-gala-t-espanol-2026-11",
 "titulo": "Kya Gala - T.Español - TEATRO ESPAÑOL",
 "fecha": "28/11/2026",
 "orden": "2026-11-28",
-"web": "kya-gala-t-espanol-2026-11"
+"web": "kya-gala-t-espanol-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/kya-gala-t-espanol-2026-11/"
 },
 {
 "id": "amor-sureno-2026-11",
 "titulo": "Amor Sureño - Teatro El Árbol",
 "fecha": "23/11/2026",
 "orden": "2026-11-23",
-"web": "amor-sureno-2026-11"
+"web": "amor-sureno-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/amor-sureno-2026-11/"
 },
 {
 "id": "flor-silvestre-2026-11",
 "titulo": "Flor Silvestre - Centro Cultural",
 "fecha": "23/11/2026",
 "orden": "2026-11-23",
-"web": "flor-silvestre-2026-11"
+"web": "flor-silvestre-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/flor-silvestre-2026-11/"
 },
 {
 "id": "ayun-mapu-2026-11",
 "titulo": "Ayun Mapu - Teatro Español",
 "fecha": "16/11/2026",
 "orden": "2026-11-16",
-"web": "ayun-mapu-2026-11"
+"web": "ayun-mapu-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/ayun-mapu-2026-11/"
 },
 {
 "id": "confirmacion-maria-auxiliadora-2026-11",
 "titulo": "Confirmacion Maria Auxiliadora - Catedral",
 "fecha": "16/11/2026",
 "orden": "2026-11-16",
-"web": "confirmacion-maria-auxiliadora-2026-11"
+"web": "confirmacion-maria-auxiliadora-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/confirmacion-maria-auxiliadora-2026-11/"
 },
 {
 "id": "nadia-troncoso-en-el-gimnasio-n1-2026-11",
 "titulo": "Nadia Troncoso en el Gimnasio N1 - Gaiman",
 "fecha": "15/11/2026",
 "orden": "2026-11-15",
-"web": "nadia-troncoso-en-el-gimnasio-n1-2026-11"
+"web": "nadia-troncoso-en-el-gimnasio-n1-2026-11",
+"tipo": "deporte",
+"compartir": "compartir/nadia-troncoso-en-el-gimnasio-n1-2026-11/"
 },
 {
 "id": "expresarte-stella-herrera-2026-11",
 "titulo": "Expresarte - Stella Herrera - Centro Cultural",
 "fecha": "13/11/2026",
 "orden": "2026-11-13",
-"web": "expresarte-stella-herrera-2026-11"
+"web": "expresarte-stella-herrera-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/expresarte-stella-herrera-2026-11/"
 },
 {
 "id": "jardin-437-t-m-dia-de-la-tradicion-2026-11",
 "titulo": "Jardin 437 -T.M - Día de la Tradición - Jardin 437",
 "fecha": "12/11/2026",
 "orden": "2026-11-12",
-"web": "jardin-437-t-m-dia-de-la-tradicion-2026-11"
+"web": "jardin-437-t-m-dia-de-la-tradicion-2026-11",
+"tipo": "jardin-escuela",
+"compartir": "compartir/jardin-437-t-m-dia-de-la-tradicion-2026-11/"
 },
 {
 "id": "jura-del-colegio-publico-de-abogados-2026-11",
 "titulo": "Jura Del Colegio Público de Abogados - Colegio Público de Abogados",
 "fecha": "10/11/2026",
 "orden": "2026-11-10",
-"web": "jura-del-colegio-publico-de-abogados-2026-11"
+"web": "jura-del-colegio-publico-de-abogados-2026-11",
+"tipo": "jardin-escuela",
+"compartir": "compartir/jura-del-colegio-publico-de-abogados-2026-11/"
 },
 {
 "id": "garbo-gitano-confesiones-de-una-bailaora-2026-11",
 "titulo": "Garbo Gitano - Confesiones De Una Bailaora - Teatro Verdi",
 "fecha": "09/11/2026",
 "orden": "2026-11-09",
-"web": "garbo-gitano-confesiones-de-una-bailaora-2026-11"
+"web": "garbo-gitano-confesiones-de-una-bailaora-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/garbo-gitano-confesiones-de-una-bailaora-2026-11/"
 },
 {
 "id": "encuentro-folckorico-2026-11",
 "titulo": "Encuentro Folckorico - Sociedad Rural",
 "fecha": "08/11/2026",
 "orden": "2026-11-08",
-"web": "encuentro-folckorico-2026-11"
+"web": "encuentro-folckorico-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/encuentro-folckorico-2026-11/"
 },
 {
 "id": "nacer-del-valle-2026-11",
 "titulo": "Nacer Del Valle - El Árbol",
 "fecha": "08/11/2026",
 "orden": "2026-11-08",
-"web": "nacer-del-valle-2026-11"
+"web": "nacer-del-valle-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/nacer-del-valle-2026-11/"
 },
 {
 "id": "amulen-centro-cultural-noviembre-2026",
 "titulo": "Amulén - Centro Cultural",
 "fecha": "07/11/2026",
 "orden": "2026-11-07",
-"web": "amulen-2026-11"
+"web": "amulen-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/amulen-centro-cultural-noviembre-2026/"
 },
 {
 "id": "dia-de-la-tradicion-del-sol-noviembre-2026",
 "titulo": "Día de la Tradición del Sol - Salón San David",
 "fecha": "06/11/2026",
 "orden": "2026-11-06",
-"web": "dia-de-la-tradicion-del-sol-2026-11"
+"web": "dia-de-la-tradicion-del-sol-2026-11",
+"tipo": "fiesta",
+"compartir": "compartir/dia-de-la-tradicion-del-sol-noviembre-2026/"
 },
 {
 "id": "sandra-halloween",
 "titulo": "Sandra Liberatti, Halloween - Teatro Verdi",
 "fecha": "31/10/2026",
 "orden": "2026-10-31",
-"web": ""
+"web": "",
+"tipo": "fiesta",
+"compartir": "compartir/sandra-halloween/"
 },
 {
 "id": "comunion-san-pedro-y-san-pablo-2026-10",
 "titulo": "Comunión San Pedro y San Pablo",
 "fecha": "31/10/2026",
 "orden": "2026-10-31",
-"web": "comunion-san-pedro-y-san-pablo-2026-10"
+"web": "comunion-san-pedro-y-san-pablo-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/comunion-san-pedro-y-san-pablo-2026-10/"
 },
 {
 "id": "encuentro-de-salsa-y-bachata-en-el-centro-cultural-octubre-2-2026-10",
 "titulo": "Encuentro de Salsa y Bachata - Centro Cultural",
 "fecha": "22/10/2026",
 "orden": "2026-10-22",
-"web": "encuentro-de-salsa-y-bachata-en-el-centro-cultural-octubre-2-2026-10"
+"web": "encuentro-de-salsa-y-bachata-en-el-centro-cultural-octubre-2-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/encuentro-de-salsa-y-bachata-en-el-centro-cultural-octubre-2-2026-10/"
 },
 {
 "id": "jura-del-colegio-publico-de-abogados-octubre-2026-2026-10",
 "titulo": "Jura del Colegio Público de Abogados - Colegio Público de Abogados de Trelew",
 "fecha": "13/10/2026",
 "orden": "2026-10-13",
-"web": "jura-del-colegio-publico-de-abogados-octubre-2026-2026-10"
+"web": "jura-del-colegio-publico-de-abogados-octubre-2026-2026-10",
+"tipo": "jardin-escuela",
+"compartir": "compartir/jura-del-colegio-publico-de-abogados-octubre-2026-2026-10/"
 },
 {
 "id": "aniversario-del-grupo-folklorico-el-michay-en-el-teatro-el-a-2026-10",
 "titulo": "Aniversario del Grupo Folklórico El Michay - Teatro El Árbol",
 "fecha": "11/10/2026",
 "orden": "2026-10-11",
-"web": "aniversario-del-grupo-folklorico-el-michay-en-el-teatro-el-a-2026-10"
+"web": "aniversario-del-grupo-folklorico-el-michay-en-el-teatro-el-a-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/aniversario-del-grupo-folklorico-el-michay-en-el-teatro-el-a-2026-10/"
 },
 {
 "id": "360-cantantes-en-el-teatro-el-arbol-octubre-2026-2026-10",
 "titulo": "360 Cantantes - Teatro El Árbol",
 "fecha": "10/10/2026",
 "orden": "2026-10-10",
-"web": "360-cantantes-en-el-teatro-el-arbol-octubre-2026-2026-10"
+"web": "360-cantantes-en-el-teatro-el-arbol-octubre-2026-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/360-cantantes-en-el-teatro-el-arbol-octubre-2026-2026-10/"
 },
 {
 "id": "grupo-de-folklore-asir-en-el-centro-cultural-octubre-2026-2026-10",
 "titulo": "Grupo de Folklore Asir - Centro Cultural",
 "fecha": "10/10/2026",
 "orden": "2026-10-10",
-"web": "grupo-de-folklore-asir-en-el-centro-cultural-octubre-2026-2026-10"
+"web": "grupo-de-folklore-asir-en-el-centro-cultural-octubre-2026-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/grupo-de-folklore-asir-en-el-centro-cultural-octubre-2026-2026-10/"
 },
 {
 "id": "antuen-en-el-centro-cultural-octubre-2026-2026-10",
 "titulo": "Antuen - Centro Cultural",
 "fecha": "07/10/2026",
 "orden": "2026-10-07",
-"web": "antuen-en-el-centro-cultural-octubre-2026-2026-10"
+"web": "antuen-en-el-centro-cultural-octubre-2026-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/antuen-en-el-centro-cultural-octubre-2026-2026-10/"
 },
 {
 "id": "danzas-greys-de-graciela-manzano-en-el-teatro-el-arbol-octub-2026-10",
 "titulo": "Danzas Greys de Graciela Manzano - Teatro El Árbol",
 "fecha": "04/10/2026",
 "orden": "2026-10-04",
-"web": "danzas-greys-de-graciela-manzano-en-el-teatro-el-arbol-octub-2026-10"
+"web": "danzas-greys-de-graciela-manzano-en-el-teatro-el-arbol-octub-2026-10",
+"tipo": "fiesta",
+"compartir": "compartir/danzas-greys-de-graciela-manzano-en-el-teatro-el-arbol-octub-2026-10/"
 },
 {
 "id": "ides-educacion-fisica-en-el-teatro-verdi-octubre-2026-2026-10",
 "titulo": "IDES Educación Física - Teatro Verdi",
 "fecha": "02/10/2026",
 "orden": "2026-10-02",
-"web": "ides-educacion-fisica-en-el-teatro-verdi-octubre-2026-2026-10"
+"web": "ides-educacion-fisica-en-el-teatro-verdi-octubre-2026-2026-10",
+"tipo": "deporte",
+"compartir": "compartir/ides-educacion-fisica-en-el-teatro-verdi-octubre-2026-2026-10/"
 },
 {
 "id": "encuentro-de-folklore-en-el-centro-cultural-septiembre-2026-2026-09",
 "titulo": "Encuentro de Folklore - Centro Cultural",
 "fecha": "29/09/2026",
 "orden": "2026-09-29",
-"web": "encuentro-de-folklore-en-el-centro-cultural-septiembre-2026-2026-09"
+"web": "encuentro-de-folklore-en-el-centro-cultural-septiembre-2026-2026-09",
+"tipo": "fiesta",
+"compartir": "compartir/encuentro-de-folklore-en-el-centro-cultural-septiembre-2026-2026-09/"
 },
 {
 "id": "kya-danzas-en-el-espacio-expresarte-del-centro-cultural-septiembre-2026",
 "titulo": "Kya Danzas, Espacio Expresarte - Centro Cultural",
 "fecha": "21/09/2026",
 "orden": "2026-09-21",
-"web": "kya-danzas-en-el-espacio-expresarte-del-centro-cultural-septiembre-2026"
+"web": "kya-danzas-en-el-espacio-expresarte-del-centro-cultural-septiembre-2026",
+"tipo": "fiesta",
+"compartir": "compartir/kya-danzas-en-el-espacio-expresarte-del-centro-cultural-septiembre-2026/"
 },
 {
 "id": "kamaria-en-el-teatro-el-arbol-septiembre-2026",
 "titulo": "Kamaria - Teatro El Árbol",
 "fecha": "19/09/2026",
 "orden": "2026-09-19",
-"web": "kamaria-en-el-teatro-el-arbol-septiembre-2026"
+"web": "kamaria-en-el-teatro-el-arbol-septiembre-2026",
+"tipo": "fiesta",
+"compartir": "compartir/kamaria-en-el-teatro-el-arbol-septiembre-2026/"
 },
 {
 "id": "grand-plie-renacer-en-el-teatro-el-arbol",
 "titulo": "Grand Plie, Renacer - Teatro El Árbol",
 "fecha": "18/09/2026",
 "orden": "2026-09-18",
-"web": "grand-plie-renacer-en-el-teatro-el-arbol"
+"web": "grand-plie-renacer-en-el-teatro-el-arbol",
+"tipo": "fiesta",
+"compartir": "compartir/grand-plie-renacer-en-el-teatro-el-arbol/"
 },
 {
 "id": "daydream-en-el-teatro-el-arbol-agosto-2026",
 "titulo": "Daydream - Teatro El Árbol",
 "fecha": "30/08/2026",
 "orden": "2026-08-30",
-"web": "daydream-en-el-teatro-el-arbol-agosto-2026"
+"web": "daydream-en-el-teatro-el-arbol-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/daydream-en-el-teatro-el-arbol-agosto-2026/"
 },
 {
 "id": "ritmos-del-alma-en-el-centro-cultural-agosto-2026",
 "titulo": "Ritmos del Alma - Centro Cultural",
 "fecha": "29/08/2026",
 "orden": "2026-08-29",
-"web": "ritmos-del-alma-en-el-centro-cultural-agosto-2026"
+"web": "ritmos-del-alma-en-el-centro-cultural-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/ritmos-del-alma-en-el-centro-cultural-agosto-2026/"
 },
 {
 "id": "acto-academico-egresados-escuela-7716-agosto-2026",
 "titulo": "Acto Académico, Egresados Escuela 7716 - Escuela 195",
 "fecha": "28/08/2026",
 "orden": "2026-08-28",
-"web": "acto-academico-egresados-escuela-7716-agosto-2026"
+"web": "acto-academico-egresados-escuela-7716-agosto-2026",
+"tipo": "egresados",
+"compartir": "compartir/acto-academico-egresados-escuela-7716-agosto-2026/"
 },
 {
 "id": "dia-del-folklore-trelew",
 "titulo": "Día del Folklore - Gimnasio N°1",
 "fecha": "22/08/2026",
 "orden": "2026-08-22",
-"web": "dia-del-folklore-trelew"
+"web": "dia-del-folklore-trelew",
+"tipo": "deporte",
+"compartir": "compartir/dia-del-folklore-trelew/"
 },
 {
 "id": "remembranza-por-alma-gitana-a-cargo-de-nadia-troncoso-agosto-2026",
 "titulo": "Remembranza, Alma Gitana de Nadia Troncoso",
 "fecha": "22/08/2026",
 "orden": "2026-08-22",
-"web": "remembranza-por-alma-gitana-a-cargo-de-nadia-troncoso-agosto-2026"
+"web": "remembranza-por-alma-gitana-a-cargo-de-nadia-troncoso-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/remembranza-por-alma-gitana-a-cargo-de-nadia-troncoso-agosto-2026/"
 },
 {
 "id": "garbo-gitano-en-espacio-expresarte-en-el-centro-cultural-agosto-2026",
 "titulo": "Garbo Gitano, Espacio Expresarte - Centro Cultural",
 "fecha": "21/08/2026",
 "orden": "2026-08-21",
-"web": "garbo-gitano-en-espacio-expresarte-en-el-centro-cultural-agosto-2026"
+"web": "garbo-gitano-en-espacio-expresarte-en-el-centro-cultural-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/garbo-gitano-en-espacio-expresarte-en-el-centro-cultural-agosto-2026/"
 },
 {
 "id": "nghenechen-en-el-teatro-espanol-agosto-2026",
 "titulo": "Nghenechen - Teatro Español",
 "fecha": "21/08/2026",
 "orden": "2026-08-21",
-"web": "nghenechen-en-el-teatro-espanol-agosto-2026"
+"web": "nghenechen-en-el-teatro-espanol-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/nghenechen-en-el-teatro-espanol-agosto-2026/"
 },
 {
 "id": "360-arte-multiespacio-en-el-teatro-espanol-agosto-2026",
 "titulo": "360 Arte Multiespacio - Teatro Español",
 "fecha": "16/08/2026",
 "orden": "2026-08-16",
-"web": "360-arte-multiespacio-en-el-teatro-espanol-agosto-2026"
+"web": "360-arte-multiespacio-en-el-teatro-espanol-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/360-arte-multiespacio-en-el-teatro-espanol-agosto-2026/"
 },
 {
 "id": "influence-en-el-teatro-el-arbol-agosto-2026",
 "titulo": "Influence - Teatro El Árbol",
 "fecha": "15/08/2026",
 "orden": "2026-08-15",
-"web": "influence-en-el-teatro-el-arbol-agosto-2026"
+"web": "influence-en-el-teatro-el-arbol-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/influence-en-el-teatro-el-arbol-agosto-2026/"
 },
 {
 "id": "espacio-expresarte-en-el-centro-cultural-agosto-2026",
 "titulo": "Stella Herrera, Espacio Expresarte - Centro Cultural",
 "fecha": "15/08/2026",
 "orden": "2026-08-15",
-"web": "espacio-expresarte-en-el-centro-cultural-agosto-2026"
+"web": "espacio-expresarte-en-el-centro-cultural-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/espacio-expresarte-en-el-centro-cultural-agosto-2026/"
 },
 {
 "id": "syldance-presentadancers-el-espectaculo-en-el-salon-san-david-agosto-2026",
 "titulo": "Syldance, Dancers El Espectáculo - Salón San David",
 "fecha": "14/08/2026",
 "orden": "2026-08-14",
-"web": "syldance-presentadancers-el-espectaculo-en-el-salon-san-david-agosto-2026"
+"web": "syldance-presentadancers-el-espectaculo-en-el-salon-san-david-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/syldance-presentadancers-el-espectaculo-en-el-salon-san-david-agosto-2026/"
 },
 {
 "id": "jura-colegio-publico-de-abogados-agosto-2026",
 "titulo": "Jura del Colegio Público de Abogados",
 "fecha": "11/08/2026",
 "orden": "2026-08-11",
-"web": "jura-colegio-publico-de-abogados-agosto-2026"
+"web": "jura-colegio-publico-de-abogados-agosto-2026",
+"tipo": "jardin-escuela",
+"compartir": "compartir/jura-colegio-publico-de-abogados-agosto-2026/"
 },
 {
 "id": "legado-criollo-en-el-centro-cultural-agosto-2026",
 "titulo": "Legado Criollo - Centro Cultural",
 "fecha": "06/08/2026",
 "orden": "2026-08-06",
-"web": "legado-criollo-en-el-centro-cultural-agosto-2026"
+"web": "legado-criollo-en-el-centro-cultural-agosto-2026",
+"tipo": "fiesta",
+"compartir": "compartir/legado-criollo-en-el-centro-cultural-agosto-2026/"
 },
 {
 "id": "flashmob-en-el-gimnasio-n1-agosto-2026-flashmob-17-hs",
 "titulo": "Flashmob 17 hs - Gimnasio N°1",
 "fecha": "02/08/2026",
 "orden": "2026-08-02",
-"web": "flashmob-en-el-gimnasio-n1-agosto-2026"
+"web": "flashmob-en-el-gimnasio-n1-agosto-2026",
+"tipo": "deporte",
+"compartir": "compartir/flashmob-en-el-gimnasio-n1-agosto-2026-flashmob-17-hs/"
 },
 {
 "id": "flashmob-en-el-gimnasio-n1-agosto-2026-flashmob-19-hs",
 "titulo": "Flashmob 19 hs - Gimnasio N°1",
 "fecha": "02/08/2026",
 "orden": "2026-08-02",
-"web": "flashmob-en-el-gimnasio-n1-agosto-2026"
+"web": "flashmob-en-el-gimnasio-n1-agosto-2026",
+"tipo": "deporte",
+"compartir": "compartir/flashmob-en-el-gimnasio-n1-agosto-2026-flashmob-19-hs/"
 },
 {
 "id": "misa-flor-blanca-ima-noviembre-2025",
 "titulo": "Misa de la Flor Blanca - IMA Secundario",
 "fecha": "26/11/2025",
 "orden": "2025-11-26",
-"web": "misa-flor-blanca-ima-noviembre-2025"
+"web": "misa-flor-blanca-ima-noviembre-2025",
+"tipo": "jardin-escuela",
+"compartir": "compartir/misa-flor-blanca-ima-noviembre-2025/"
 },
 {
 "id": "comunion-san-pedro-y-san-pablo-2025-10-2",
 "titulo": "Comunión San Pedro y San Pablo",
 "fecha": "12/10/2025",
 "orden": "2025-10-12",
-"web": "comunion-san-pedro-y-san-pablo-2025-10-2"
+"web": "comunion-san-pedro-y-san-pablo-2025-10-2",
+"tipo": "fiesta",
+"compartir": "compartir/comunion-san-pedro-y-san-pablo-2025-10-2/"
 },
 {
 "id": "comunion-san-pedro-y-san-pablo-2025-10",
 "titulo": "Comunión San Pedro y San Pablo",
 "fecha": "04/10/2025",
 "orden": "2025-10-04",
-"web": "comunion-san-pedro-y-san-pablo-2025-10"
+"web": "comunion-san-pedro-y-san-pablo-2025-10",
+"tipo": "fiesta",
+"compartir": "compartir/comunion-san-pedro-y-san-pablo-2025-10/"
 },
 {
 "id": "comunion-san-pedro-y-san-pablo-2025-09",
 "titulo": "Comunión San Pedro y San Pablo",
 "fecha": "27/09/2025",
 "orden": "2025-09-27",
-"web": "comunion-san-pedro-y-san-pablo-2025-09"
+"web": "comunion-san-pedro-y-san-pablo-2025-09",
+"tipo": "fiesta",
+"compartir": "compartir/comunion-san-pedro-y-san-pablo-2025-09/"
 }
 ]

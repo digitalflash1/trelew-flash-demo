@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fotos del evento · Trelew Flash</title>
 <meta name="robots" content="noindex">
+<meta name="description" content="Encontrá las fotos de tu evento, elegí tus favoritas y pedilas por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Trelewflash">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Fotos del evento · Trelewflash">
+<meta property="og:description" content="Encontrá las fotos de tu evento, elegí tus favoritas y pedilas por WhatsApp.">
+<meta property="og:image" content="https://trelewflash.com.ar/assets/og-image.jpg?v=3">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Trelewflash · Fotos de eventos">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <!-- Medición (GA4 G-7ZGZ6GP56R, el mismo de la tienda). Mismo consentimiento que la tienda: las
      cookies de estadística arrancan en "denied" y se activan si el cliente aceptó en la tienda
      (tf_cookies, mismo sitio = mismo localStorage). Mismo interruptor «?nomedir=1» (tf_no_medir).
@@ -34,7 +46,7 @@ function medir(evento, datos) { try { gtag('event', evento, datos || {}); } catc
 <link rel="icon" href="../assets/favicon.ico?v=2" sizes="any">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
 <style>
-:root{--am:#FFE81A;--ng:#111;--gr:#f3f3f1}
+:root{--am:#FFE81A;--ng:#111111;--gr:#F1EFE4}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{font-family:system-ui,sans-serif;background:var(--gr);color:var(--ng);padding-bottom:84px}
@@ -76,6 +88,12 @@ header .precio{font-weight:700;font-size:14px}
 #pie small{display:block;font-size:13px;color:#ccc}
 #resumen .aviso,#vaviso{display:block;font-size:13px;margin-top:6px;color:#8a5a00}
 .f .ped{position:absolute;left:4px;bottom:4px;background:var(--am);color:var(--ng);font-size:11px;font-weight:700;padding:1px 5px;border-radius:4px}
+.evento-banner{position:relative;width:100%;height:clamp(170px,31.25vw,400px);overflow:hidden;background:#111}
+.evento-banner picture,.evento-banner img{display:block;width:100%;height:100%}
+.evento-banner img{object-fit:cover}
+.evento-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#111e 0%,#1115 42%,transparent 72%);pointer-events:none}
+.evento-banner h2{position:absolute;z-index:1;left:clamp(16px,5vw,72px);top:50%;transform:translateY(-50%);width:min(54%,760px);max-height:88%;overflow:hidden;margin:0;color:var(--am);font-family:Anton,Impact,'Arial Narrow',sans-serif;font-size:clamp(30px,6vw,82px);line-height:.94;font-weight:400;text-transform:uppercase;text-shadow:0 3px 12px #000;overflow-wrap:anywhere}
+body.viendo-evento header h1{display:none}
 .fila{flex:1 1 340px;display:flex;gap:10px;background:#fff;border-radius:10px;padding:8px;align-items:flex-start}
 .fila img{width:96px;height:96px;object-fit:cover;border-radius:6px;flex:none;cursor:pointer}
 .fila .det{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}
@@ -111,6 +129,13 @@ header .precio{font-weight:700;font-size:14px}
     <button id="soloSel">Mis elegidas</button>
   </div>
 </header>
+<section class="evento-banner" id="eventoBanner" hidden aria-label="Portada del evento">
+  <picture>
+    <source id="bannerSrc" type="image/webp" sizes="100vw">
+    <img id="bannerImg" width="1920" height="600" loading="eager" fetchpriority="high" alt="">
+  </picture>
+  <h2 id="bannerTitulo"></h2>
+</section>
 <div id="recibidas" hidden></div>
 <div id="resumen" hidden></div>
 <main id="grilla"></main>
@@ -188,13 +213,27 @@ if (!evento) {
     $('tit').textContent = 'Fotos de eventos';
     $('sub').textContent = grupo ? 'Elegí la función' : 'Elegí un evento';
     document.querySelector('.barra').hidden = true; $('pie').hidden = true;
-    $('grilla').innerHTML = l.map(e => `<a class="ev" href="?e=${e.id}"><b>${e.titulo}</b><span>${e.fecha}</span></a>`).join('');
+    $('grilla').innerHTML = l.map(e => `<a class="ev" href="compartir/${e.id}/"><b>${e.titulo}</b><span>${e.fecha}</span></a>`).join('');
   });
 } else fetch(dir + 'manifest.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
   datos = d; fotos = d.fotos;
   medir('ver_galeria', { evento_id: evento, evento_titulo: d.titulo, cantidad_fotos: fotos.length });
   recibirCompartidas();
   $('tit').textContent = d.titulo;
+  document.title = d.titulo + ' · Fotos del evento · Trelewflash';
+  document.body.classList.add('viendo-evento');
+  const tipo = tipoBanner(d.tipo || d.titulo);
+  const base = `../assets/eventos/banner-${tipo}-`;
+  $('bannerSrc').srcset = `${base}640.webp 640w, ${base}1280.webp 1280w, ${base}1920.webp 1920w`;
+  $('bannerSrc').sizes = '100vw';
+  $('bannerImg').src = base + '1280.webp';
+  $('bannerTitulo').textContent = d.titulo;
+  $('eventoBanner').hidden = false;
+  setMeta('og:title', d.titulo + ' · Trelewflash', 'property');
+  setMeta('og:description', `Fotos de ${d.titulo}. Elegí tus favoritas y pedilas por WhatsApp.`, 'property');
+  setMeta('og:image', `https://trelewflash.com.ar/assets/og/eventos/${evento}.jpg`, 'property');
+  setMeta('og:url', `https://trelewflash.com.ar/galeria/compartir/${evento}/`, 'property');
+  setMeta('description', `Fotos de ${d.titulo}. Elegí tus favoritas y pedilas por WhatsApp.`, 'name');
   $('sub').textContent = d.fecha + ' · ' + fotos.length + ' fotos · tocá las que te gusten';
   $('precio').textContent = `Impresa ${MEDIDAS[0]} o más chica: ${plata(PRECIO_FOTO)} c/u · Digital: ${plata(PRECIO_DIGITAL)} (solo individuales)`;
   $('vmed').innerHTML = MEDIDAS.map(m => `<option>${m}</option>`).join('');
@@ -207,6 +246,20 @@ if (!evento) {
   document.querySelector('.barra').hidden = true; $('pie').hidden = true;
   $('grilla').innerHTML = '<p class="vacio"><a href="./">Ver todos los eventos</a></p>';
 });
+
+function setMeta(clave, valor, tipo) {
+  const atributo = tipo || 'name';
+  let meta = document.querySelector(`meta[${atributo}="${clave}"]`);
+  if (!meta) { meta = document.createElement('meta'); meta.setAttribute(atributo, clave); document.head.appendChild(meta); }
+  meta.content = valor;
+}
+function tipoBanner(texto) {
+  const t = String(texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  if (/egresad|colacion|graduac/.test(t)) return 'egresados';
+  if (/deport|futbol|voley|basquet|hockey|rugby|torneo|atlet|educacion fisica|gimnas|\bgym\b|natacion|cross country/.test(t)) return 'deporte';
+  if (/jardin|escuela|colegio|instituto|secundari|primari|acto academico|promesa a la bandera|educativ/.test(t)) return 'jardin-escuela';
+  return 'fiesta';
+}
 
 /* «Mis elegidas» compartidas por link: ?e=<id>&sel=<código>.
    Cada foto va como su posición en el manifiesto (base 36) más una letra:
@@ -250,7 +303,7 @@ function recibirCompartidas() {
   $('recibidas').hidden = false;
 }
 $('compartir').onclick = async () => {
-  const url = location.origin + location.pathname + '?e=' + encodeURIComponent(evento) + '&sel=' + codigoSel();
+  const url = location.origin + location.pathname.replace(/\/$/, '') + '/compartir/' + encodeURIComponent(evento) + '/?sel=' + codigoSel();
   const texto = `Mirá las fotos que elegí de "${datos.titulo}"`;
   try { if (navigator.share) { await navigator.share({ title: datos.titulo, text: texto, url }); return; } }
   catch (e) { if (e.name === 'AbortError') return; }
@@ -269,7 +322,7 @@ function pintar() {
   else if (soloSel) g.innerHTML = lista.map((f, i) => filaElegida(f, i)).join('');
   else g.innerHTML = lista.map((f, i) =>
     `<div class="f${sel.has(f.n) ? ' sel' : ''}" style="flex-basis:${f.w / f.h * 150}px" data-i="${i}">
-      <img loading="lazy" src="${fotoUrl(f)}" width="${f.w}" height="${f.h}" alt="">
+      <img loading="lazy" src="${fotoUrl(f)}" width="${f.w}" height="${f.h}" alt="Foto ${numero(f.n)} del evento">
       <span class="num">${numero(f.n)}</span><span class="ck" data-ck="1">✓</span>
       ${sel.has(f.n) ? `<span class="ped">${describir(sel.get(f.n))}</span>` : ''}</div>`).join('');
   refrescarCuenta();
@@ -279,7 +332,7 @@ function pintar() {
 function filaElegida(f, i) {
   const p = sel.get(f.n);
   return `<div class="fila" data-i="${i}">
-    <img loading="lazy" src="${fotoUrl(f)}" alt="">
+    <img loading="lazy" src="${fotoUrl(f)}" width="96" height="96" alt="Foto ${numero(f.n)} elegida del evento">
     <div class="det">
       <span class="cab"><b>Foto ${numero(f.n)}</b><b>${plata(subtotal(p))}</b></span>
       <label><input type="checkbox" data-c="impresa"${p.impresa ? ' checked' : ''}> Impresa</label>
@@ -345,6 +398,7 @@ function abrir(i) {
   actual = (i + lista.length) % lista.length;
   const f = lista[actual];
   $('grande').src = fotoUrl(f);
+  $('grande').alt = `Foto ${numero(f.n)} del evento ${datos.titulo}`;
   const p = sel.get(f.n);
   $('vt').textContent = 'Foto ' + numero(f.n) + ' · ' + (actual + 1) + ' de ' + lista.length + (p ? ' · ' + plata(subtotal(p)) : '');
   $('vel').textContent = p ? '★ Elegida (sacar)' : '☆ Elegir';
