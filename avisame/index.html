@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avisame cuando estén mis fotos · Trelew Flash</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://trelewflash.com.ar/avisame/">
+<link rel="icon" href="../assets/favicon.ico?v=2" sizes="any">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=2">
+<!-- Destino del QR de la remera de los fotógrafos (qr/qr-remera-fotografos en el taller). El formulario va al
+     Apps Script de pedidos (accion 'avisame', pestaña Avisos). Solo GA4, sin GTM, Clarity ni píxel, y no se manda
+     ningún dato personal a Analytics. El local avisa a mano por WhatsApp. -->
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+  analytics_storage: 'denied', functionality_storage: 'granted', security_storage: 'granted', wait_for_update: 500 });
+try {
+  if (localStorage.getItem('tf_cookies') === 'ok')
+    gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+  var _nm = new URLSearchParams(location.search).get('nomedir');
+  if (_nm === '1') localStorage.setItem('tf_no_medir', '1');
+  if (_nm === '0') localStorage.removeItem('tf_no_medir');
+  if (localStorage.getItem('tf_no_medir') === '1') window['ga-disable-G-7ZGZ6GP56R'] = true;
+} catch (e) {}
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7ZGZ6GP56R"></script>
+<script>
+gtag('js', new Date());
+gtag('config', 'G-7ZGZ6GP56R', { page_location: location.href });
+function medir(evento, datos) { try { gtag('event', evento, datos || {}); } catch (e) {} }
+</script>
+<style>
+:root{--am:#FFE81A;--ng:#1a1a00;--fondo:#fff9c4;--borde:#fff59d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);font-family:system-ui,-apple-system,sans-serif;color:var(--ng);padding:16px;display:flex;justify-content:center}
+main{width:100%;max-width:520px}
+.logo{display:inline-block;background:var(--am);color:var(--ng);font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:.5px;padding:6px 14px;border-radius:6px;margin-bottom:12px;text-decoration:none}
+.caja{background:#fff;border:2px solid var(--borde);border-radius:14px;padding:18px 16px;margin-bottom:14px}
+h1{font-size:23px;margin:0 0 8px}
+h2{font-size:18px;margin:0 0 8px}
+p{font-size:15px;line-height:1.45;margin:6px 0}
+label{display:block;font-weight:700;font-size:14px;margin-top:12px}
+label small{font-weight:400;color:#666}
+input,select{width:100%;border:2px solid #d8d27a;border-radius:10px;padding:11px;font:inherit;font-size:16px;margin-top:4px;background:#fff}
+input:focus,select:focus{outline:3px solid var(--am);border-color:var(--ng)}
+.acepto{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;color:#444;margin-top:14px}
+.acepto input{width:auto;margin:3px 0 0}
+button{margin-top:16px;width:100%;border:0;border-radius:12px;background:var(--am);color:var(--ng);font:inherit;font-weight:800;font-size:17px;padding:14px;cursor:pointer;box-shadow:0 2px 0 #c9b800}
+button:disabled{opacity:.6;cursor:default}
+#error{color:#a00;font-size:14px;margin:10px 0 0;min-height:1em}
+.chico{font-size:13px;color:#555}
+.oculto{display:none}
+a.btn{display:block;text-align:center;text-decoration:none;margin-top:12px;background:var(--ng);color:#fff;border-radius:12px;padding:13px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <a class="logo" href="../">Trelew Flash</a>
+
+  <section class="caja" id="formulario">
+    <h1>📸 ¿Te sacamos fotos hoy?</h1>
+    <p>Dejanos tu WhatsApp y <b>te avisamos apenas suba la galería</b> de tu evento. Un solo mensaje, sin spam.</p>
+    <form id="f" novalidate>
+      <label for="nombre">Nombre</label>
+      <input id="nombre" autocomplete="name" maxlength="80" required>
+      <label for="wa">WhatsApp <small>(con código de área, ej. 280 4123456)</small></label>
+      <input id="wa" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required>
+      <label for="evento">¿De qué evento?</label>
+      <select id="evento"><option value="">Cargando…</option></select>
+      <input id="otro" class="oculto" maxlength="120" placeholder="Escribí el evento o la escuela" aria-label="Otro evento">
+      <label class="acepto"><input id="ok" type="checkbox">
+        <span>Acepto que Trelew Flash use mi nombre y WhatsApp solo para avisarme de las fotos de este evento. Puedo
+        pedir que los borren cuando quiera.</span></label>
+      <button id="enviar">Avisame</button>
+      <p id="error" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="caja oculto" id="listo" aria-live="polite">
+    <h2>✔ ¡Listo!</h2>
+    <p>Te escribimos al <b id="a"></b> cuando estén las fotos.</p>
+    <a class="btn" href="../?ver=eventos">Ver fotos de otros eventos</a>
+  </section>
+  <p class="chico">Trelew Flash · Belgrano 386, Trelew</p>
+</main>
+
+<script>
+"use strict";
+const PEDIDOS_URL = "https://script.google.com/macros/s/AKfycbxxkTt_esCqor3id4ZTcbav0uB7chR7QBFqwuxLPTmg_6pe6HfcPX4f0r0QBDrI0YkL5Q/exec";
+const $ = id => document.getElementById(id);
+const P = new URLSearchParams(location.search);
+const FOTOGRAFO = (P.get("utm_content") || "").slice(0, 40);
+const CAMPANIA = (P.get("utm_campaign") || "").slice(0, 40);
+const EV = P.get("e") || "";
+medir("ver_avisame", { fotografo: FOTOGRAFO, campania: CAMPANIA });
+
+async function cargarEventos() {
+  const sel = $("evento");
+  let lista = [];
+  try {
+    const d = await (await fetch(PEDIDOS_URL + "?accion=eventos")).json();
+    lista = (d.eventos || []).slice().sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))).slice(0, 25);
+  } catch (e) {}
+  sel.innerHTML = '<option value="">Elegí…</option>' +
+    lista.map(e => '<option value="' + String(e.id).replace(/"/g, "") + '">' +
+      String(e.titulo).replace(/</g, "&lt;") + " · " + String(e.fecha).split("-").reverse().join("/") + "</option>").join("") +
+    '<option value="otro">Otro / no estoy seguro</option>';
+  if (EV && lista.some(e => e.id === EV)) sel.value = EV;
+  if (!lista.length) { sel.value = "otro"; $("otro").classList.remove("oculto"); }
+}
+$("evento").onchange = () => $("otro").classList.toggle("oculto", $("evento").value !== "otro");
+cargarEventos();
+
+$("f").onsubmit = async ev => {
+  ev.preventDefault();
+  const v = id => $(id).value.trim();
+  const err = t => { $("error").textContent = t; };
+  const tel = v("wa").replace(/\D/g, "");
+  if (!v("nombre")) return err("Poné tu nombre.");
+  if (tel.length < 8) return err("Revisá el WhatsApp: tiene que llevar el código de área.");
+  if (!v("evento")) return err("Elegí el evento.");
+  if (v("evento") === "otro" && !v("otro")) return err("Escribí de qué evento es.");
+  if (!$("ok").checked) return err("Tildá el permiso para poder avisarte.");
+  err("");
+  $("enviar").disabled = true; $("enviar").textContent = "Enviando…";
+  const opt = $("evento").selectedOptions[0];
+  try {
+    // text/plain: sin preflight de CORS, que Apps Script no contesta.
+    const r = await fetch(PEDIDOS_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ accion: "avisame", nombre: v("nombre"), whatsapp: tel,
+        evento_id: v("evento") === "otro" ? "" : v("evento"),
+        evento: v("evento") === "otro" ? v("otro") : opt.textContent,
+        fotografo: FOTOGRAFO, campania: CAMPANIA }) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "No se pudo enviar.");
+    medir("avisame_enviado", { fotografo: FOTOGRAFO, campania: CAMPANIA, evento_id: v("evento") });
+    $("a").textContent = v("wa");
+    $("formulario").classList.add("oculto"); $("listo").classList.remove("oculto"); scrollTo(0, 0);
+  } catch (e) {
+    err((e instanceof TypeError ? "No se pudo enviar. Revisá la conexión y probá de nuevo." : e.message) +
+      " Si sigue fallando, escribinos por WhatsApp al 280 469-6961.");
+    $("enviar").disabled = false; $("enviar").textContent = "Avisame";
+  }
+};
+</script>
+</body>
+</html>
