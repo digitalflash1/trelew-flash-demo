@@ -102,6 +102,7 @@ body.viendo-evento header h1{display:none}
 .fila input,#vop input{width:20px;height:20px}
 .fila select,#vop select{font-size:15px;padding:4px;border:1px solid #888;border-radius:6px;background:#fff;color:#111}
 .fila select:disabled{opacity:.4}
+.fila .soloimp{font-size:13px;color:#8a5a00}
 .fila .sacar{border:0;background:none;color:#a00;font-size:13px;text-decoration:underline;padding:4px 0}
 #vop{color:#fff;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;font-size:15px;margin:8px 12px 0;max-width:460px}
 #vaviso{flex:1 1 100%;text-align:center;color:#ffd966}
@@ -151,7 +152,7 @@ body.viendo-evento header h1{display:none}
   <div id="vop" hidden>
     <label><input type="checkbox" id="vimp"> Impresa</label>
     <select id="vmed" aria-label="Medida"></select>
-    <label><input type="checkbox" id="vdig"> Digital</label>
+    <label id="vdigl"><input type="checkbox" id="vdig"> Digital</label>
     <span id="vaviso" hidden></span>
   </div>
   <button class="nav s" id="sig">›</button>
@@ -179,12 +180,22 @@ const WHATSAPP ='5492804696961';
 const PRECIO_FOTO = 5000;       // cualquier medida de MEDIDAS, mismo precio
 const PRECIO_DIGITAL = 4000;
 const MEDIDAS = ['15x21', '13x18', '10x15'];
-const AVISO_GRUPALES = 'Las fotos grupales de muchas personas no se venden en digital. Si elegís alguna, te avisamos por WhatsApp.';
+// Fotos grupales: con GRUPAL personas o más (`p` del manifiesto, lo cuenta contar_personas.py al publicar) no se
+// ofrece Digital (decisión de Marcelo, 03/12/2026). Sin `p` (galería sin contar) se ofrece con el aviso.
+const GRUPAL = 5;
+const AVISO_GRUPALES = 'Las fotos grupales no se venden en digital. Si se nos pasó alguna, te avisamos por WhatsApp.';
+const SOLO_IMPRESA = 'Foto grupal: solo impresa';
 const plata = n => '$' + n.toLocaleString('es-AR');
 const pedidoNuevo = () => ({ impresa: true, medida: MEDIDAS[0], digital: false });
 const describir = p => [p.impresa && p.medida, p.digital && 'Digital'].filter(Boolean).join(' + ');
 const subtotal = p => (p.impresa ? PRECIO_FOTO : 0) + (p.digital ? PRECIO_DIGITAL : 0);
-let datos, fotos = [], sel = new Map(), soloSel = false, actual = 0, lista = [];
+let datos, fotos = [], sel = new Map(), soloSel = false, actual = 0, lista = [], grupales = new Set();
+const esGrupal = n => grupales.has(n);
+/* Una grupal no puede ir en digital (elegida antes de contar, o llegada en un link compartido): si era solo
+   digital pasa a impresa, para no perder la elección. */
+function sinDigitalEnGrupales(m) {
+  m.forEach((p, n) => { if (esGrupal(n) && p.digital) { p.digital = false; p.impresa = true; } });
+}
 const $ = id => document.getElementById(id);
 const evento = new URLSearchParams(location.search).get('e');
 const grupo = new URLSearchParams(location.search).get('grupo');  // un evento de la web con varias funciones
@@ -217,6 +228,8 @@ if (!evento) {
   });
 } else fetch(dir + 'manifest.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
   datos = d; fotos = d.fotos;
+  grupales = new Set(fotos.filter(f => (f.p || 0) >= GRUPAL).map(f => f.n));
+  sinDigitalEnGrupales(sel); guardar();
   medir('ver_galeria', { evento_id: evento, evento_titulo: d.titulo, cantidad_fotos: fotos.length });
   recibirCompartidas();
   $('tit').textContent = d.titulo;
@@ -235,7 +248,7 @@ if (!evento) {
   setMeta('og:url', `https://trelewflash.com.ar/galeria/compartir/${evento}/`, 'property');
   setMeta('description', `Fotos de ${d.titulo}. Elegí tus favoritas y pedilas por WhatsApp.`, 'name');
   $('sub').textContent = d.fecha + ' · ' + fotos.length + ' fotos · tocá las que te gusten';
-  $('precio').textContent = `Impresa ${MEDIDAS[0]} o más chica: ${plata(PRECIO_FOTO)} c/u · Digital: ${plata(PRECIO_DIGITAL)} (solo individuales)`;
+  $('precio').textContent = `Impresa ${MEDIDAS[0]} o más chica: ${plata(PRECIO_FOTO)} c/u · Digital: ${plata(PRECIO_DIGITAL)} (no las grupales)`;
   $('vmed').innerHTML = MEDIDAS.map(m => `<option>${m}</option>`).join('');
   $('precio').hidden = false;
   pintar();
@@ -286,6 +299,7 @@ function leerSel(codigo) {
       : { impresa: true, medida: MEDIDAS[k > 3 ? k - 4 : k] || MEDIDAS[0], digital: k > 3 };
     out.set(f.n, p);
   });
+  sinDigitalEnGrupales(out);
   return out;
 }
 function recibirCompartidas() {
@@ -340,7 +354,8 @@ function filaElegida(f, i) {
       <label><input type="checkbox" data-c="impresa"${p.impresa ? ' checked' : ''}> Impresa</label>
       <select data-c="medida" aria-label="Medida"${p.impresa ? '' : ' disabled'}>${MEDIDAS.map(m =>
         `<option${m === p.medida ? ' selected' : ''}>${m}</option>`).join('')}</select>
-      <label><input type="checkbox" data-c="digital"${p.digital ? ' checked' : ''}> Digital ${plata(PRECIO_DIGITAL)}</label>
+      ${esGrupal(f.n) ? `<span class="soloimp">${SOLO_IMPRESA}</span>`
+        : `<label><input type="checkbox" data-c="digital"${p.digital ? ' checked' : ''}> Digital ${plata(PRECIO_DIGITAL)}</label>`}
       <button type="button" class="sacar" data-c="sacar">Sacar</button>
     </div></div>`;
 }
@@ -408,7 +423,9 @@ function abrir(i) {
   if (p) {
     $('vimp').checked = p.impresa; $('vdig').checked = p.digital;
     $('vmed').value = p.medida; $('vmed').disabled = !p.impresa;
-    $('vaviso').hidden = !p.digital; $('vaviso').textContent = AVISO_GRUPALES;
+    const grupal = esGrupal(f.n);
+    $('vdigl').hidden = grupal;
+    $('vaviso').hidden = !(p.digital || grupal); $('vaviso').textContent = grupal ? SOLO_IMPRESA : AVISO_GRUPALES;
   }
   $('visor').classList.add('on');
 }
