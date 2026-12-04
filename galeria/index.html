@@ -271,7 +271,8 @@ function tipoBanner(texto) {
   if (/abogad/.test(t)) return 'abogados';
   if (/formal|polic|cadete|gendarm|prefectur|bomber|militar|ejercito|diploma/.test(t)) return 'formal';
   if (/egresad|colacion|graduac/.test(t)) return 'egresados';
-  if (/deport|futbol|voley|basquet|hockey|rugby|torneo|atlet|educacion fisica|gimnas|\bgym\b|natacion|cross country/.test(t)) return 'deporte';
+  if (/aerobic|gimnasia|trampolin|cama elastica/.test(t)) return 'gimnasia';
+  if (/deport|futbol|voley|basquet|hockey|rugby|torneo|atlet|educacion fisica|\bgym\b|natacion|cross country/.test(t)) return 'deporte';
   if (/jardin|escuela|colegio|instituto|secundari|primari|acto academico|promesa a la bandera|educativ/.test(t)) return 'jardin-escuela';
   return 'fiesta';
 }
