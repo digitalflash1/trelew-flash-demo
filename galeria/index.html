@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- La barra de direcciones pasa a galeria/compartir/<id>/ (ver dirCompartir): con esta base las rutas relativas siguen igual. -->
+<base href="/galeria/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fotos del evento · Trelew Flash</title>
 <meta name="robots" content="noindex">
@@ -252,6 +254,7 @@ if (!evento) {
   $('vmed').innerHTML = MEDIDAS.map(m => `<option>${m}</option>`).join('');
   $('precio').hidden = false;
   pintar();
+  ponerDirCompartir();
 }).catch(() => {
   // Un ?e= que no existe (link viejo o mal copiado) no deja la página en blanco.
   $('tit').textContent = 'No encontramos ese evento';
@@ -259,6 +262,21 @@ if (!evento) {
   document.querySelector('.barra').hidden = true; $('pie').hidden = true;
   $('grilla').innerHTML = '<p class="vacio"><a href="./">Ver todos los eventos</a></p>';
 });
+
+/* La dirección que se ve (y que la gente copia y pega en WhatsApp) es la página compartir/<id>/,
+   que tiene la portada y el título del evento; galeria/?e=<id> solo mostraría la vista previa genérica.
+   Solo si esa página existe (una galería publicada con un Publicador viejo puede no tenerla). */
+function dirCompartir() {
+  const q = new URLSearchParams(location.search); q.delete('e'); q.delete('sel');
+  const resto = q.toString();
+  return '/galeria/compartir/' + encodeURIComponent(evento) + '/' + (resto ? '?' + resto : '') + location.hash;
+}
+let hayCompartir = null;
+function ponerDirCompartir() {
+  if (location.pathname.includes('/compartir/')) return;
+  (hayCompartir || (hayCompartir = fetch('compartir/' + encodeURIComponent(evento) + '/', { method: 'HEAD' }).then(r => r.ok).catch(() => false)))
+    .then(ok => { if (ok) history.replaceState(null, '', dirCompartir()); });
+}
 
 function setMeta(clave, valor, tipo) {
   const atributo = tipo || 'name';
@@ -320,7 +338,7 @@ function recibirCompartidas() {
   $('recibidas').hidden = false;
 }
 $('compartir').onclick = async () => {
-  const url = location.origin + location.pathname.replace(/\/$/, '') + '/compartir/' + encodeURIComponent(evento) + '/?sel=' + codigoSel();
+  const url = location.origin + '/galeria/compartir/' + encodeURIComponent(evento) + '/?sel=' + codigoSel();
   const texto = `Mirá las fotos que elegí de "${datos.titulo}"`;
   try { if (navigator.share) { await navigator.share({ title: datos.titulo, text: texto, url }); return; } }
   catch (e) { if (e.name === 'AbortError') return; }
