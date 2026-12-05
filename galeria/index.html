@@ -108,6 +108,9 @@ body.viendo-evento header h1{display:none}
 .fila .sacar{border:0;background:none;color:#a00;font-size:13px;text-decoration:underline;padding:4px 0}
 #vop{color:#fff;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;align-items:center;font-size:15px;margin:8px 12px 0;max-width:460px}
 #vaviso{flex:1 1 100%;text-align:center;color:#ffd966}
+#vdisp{font-size:14px;font-weight:700;padding:4px 12px;border-radius:999px;margin:-2px 0 6px}
+#vdisp.si{background:#1f7a3a;color:#fff}
+#vdisp.no{background:#5a1f1f;color:#ffd0d0}
 #pago{position:fixed;inset:0;background:#000a;z-index:20;display:none;align-items:center;justify-content:center;padding:16px}
 #pago.ver{display:flex}
 #pago .caja{background:#fff;border-radius:14px;max-width:420px;width:100%;padding:18px;border-top:8px solid var(--am);max-height:92vh;overflow:auto}
@@ -150,6 +153,7 @@ body.viendo-evento header h1{display:none}
   <button class="nav a" id="ant">‹</button>
   <img id="grande" alt="">
   <div class="t" id="vt"></div>
+  <div id="vdisp" hidden></div>
   <div class="bt"><button class="el" id="vel">☆ Elegir</button></div>
   <div id="vop" hidden>
     <label><input type="checkbox" id="vimp"> Impresa</label>
@@ -440,12 +444,18 @@ function abrir(i) {
   $('vt').textContent = 'Foto ' + numero(f.n) + ' · ' + (actual + 1) + ' de ' + lista.length + (p ? ' · ' + plata(subtotal(p)) : '');
   $('vel').textContent = p ? '★ Elegida (sacar)' : '☆ Elegir';
   $('vop').hidden = !p;
+  const grupal = esGrupal(f.n);
+  // Solo en las fotos contadas (`p`): en una galería sin contar no sabemos si es grupal.
+  const contada = typeof f.p === 'number';
+  $('vdisp').hidden = !contada;
+  $('vdisp').className = grupal ? 'no' : 'si';
+  $('vdisp').textContent = grupal ? '✗ NO disponible en digital · solo impresa' : '✓ Disponible en digital';
   if (p) {
     $('vimp').checked = p.impresa; $('vdig').checked = p.digital;
     $('vmed').value = p.medida; $('vmed').disabled = !p.impresa;
-    const grupal = esGrupal(f.n);
     $('vdigl').hidden = grupal;
-    $('vaviso').hidden = !(p.digital || grupal); $('vaviso').textContent = grupal ? SOLO_IMPRESA : AVISO_GRUPALES;
+    // La grupal ya lo dice el cartel de arriba.
+    $('vaviso').hidden = !p.digital || grupal; $('vaviso').textContent = AVISO_GRUPALES;
   }
   $('visor').classList.add('on');
 }
